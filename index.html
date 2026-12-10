@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مذاكرتي</title>
+<meta name="theme-color" content="#7c3aed">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مذاكرتي">
+
+
+
+<style>
+:root{
+ --bg:#eef0fb; --card:#fff; --ink:#1e1b4b; --muted:#6b7280;
+ --blue:#2563eb; --purple:#7c3aed; --grad:linear-gradient(135deg,#2563eb,#7c3aed);
+ --ok:#16a34a; --bad:#dc2626; --line:#e5e7eb; --amber:#f59e0b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,'Segoe UI','Noto Sans Arabic',Roboto,'Helvetica Neue',Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+header{background:var(--grad);color:#fff;padding:18px 16px 22px;border-radius:0 0 24px 24px;box-shadow:0 6px 24px rgba(80,60,220,.25)}
+header h1{margin:0;font-size:21px;display:flex;align-items:center;gap:8px}
+header p{margin:4px 0 0;opacity:.85;font-size:13px}
+.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.tourbtn{flex-shrink:0;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:99px;padding:6px 12px;font-size:12.5px;font-weight:700;margin-left:4px}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px 120px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin:13px 0;box-shadow:0 2px 10px rgba(30,27,75,.06)}
+.card h3{margin:0 0 6px;font-size:17px;color:var(--purple)}
+.small{font-size:12px;color:var(--muted);line-height:1.6}
+.subj{cursor:pointer;display:block;width:100%;text-align:right;border:0}
+.subj h2{margin:0 0 3px;font-size:17px;display:flex;align-items:center;gap:8px}
+.subj .lec{color:var(--muted);font-size:13px;margin-bottom:10px}
+.subj .sicon{width:34px;height:34px;border-radius:11px;background:#f5f3ff;display:inline-flex;align-items:center;justify-content:center;font-size:18px}
+.bar{height:9px;background:#ececf6;border-radius:99px;overflow:hidden}
+.bar div{height:100%;background:var(--grad);border-radius:99px;transition:width .4s}
+.pct{font-size:12px;color:var(--muted);margin-top:6px}
+.btn{display:block;width:100%;border:0;background:var(--grad);color:#fff;border-radius:14px;padding:13px;font-size:15px;font-weight:800;margin-top:10px;cursor:pointer;box-shadow:0 4px 14px rgba(80,60,220,.3);font-family:inherit}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.btn.mini{padding:9px;font-size:13.5px;margin-top:8px}
+.chip{background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.chip.on{background:var(--grad);color:#fff;border-color:transparent}
+.tabs{display:flex;gap:6px;margin:12px 0}
+.tabs button{flex:1;border:0;background:#fff;color:var(--muted);border-radius:12px;padding:9px 2px;font-size:12px;font-weight:800;box-shadow:0 2px 8px rgba(30,27,75,.08);font-family:inherit}
+.tabs button.on{background:var(--grad);color:#fff}
+.dockbg{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom));width:min(360px,96vw);height:80px;border-radius:40px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);box-shadow:0 6px 24px rgba(76,29,149,.25);z-index:40;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 8px}
+.dockbg button{flex:0 0 64px;width:64px;height:62px;border-radius:22px;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;font-family:inherit;font-size:9px;font-weight:800;line-height:1.1;background:#c7cbe8}
+.dockbg button .em{font-size:21px;line-height:1}
+.dockbg button.on{background:var(--grad);box-shadow:0 4px 14px rgba(80,60,220,.4)}
+.weekrow{display:flex;gap:5px;overflow-x:auto;margin:8px 0 4px;padding-bottom:2px}
+.weekrow button{flex:0 0 auto;border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 10px;font-size:12px;font-weight:800;color:var(--muted);font-family:inherit}
+.weekrow button.on{border-color:var(--purple);color:var(--purple);background:#f5f3ff}
+.daycol{background:#fbfbff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:9px 0}
+.daycol .dh{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.daycol .dh b{font-size:13.5px}
+.daycol .dh .today{font-size:10.5px;background:var(--grad);color:#fff;border-radius:99px;padding:3px 9px;font-weight:800}
+.sess{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:11px;padding:9px 10px;margin:7px 0}
+.sess .dot{width:9px;height:9px;border-radius:50%;background:var(--grad);flex-shrink:0}
+.sess .si{flex:1;font-size:12.5px;line-height:1.35;font-weight:700;min-width:0}
+.sess .si small{font-weight:600}
+.sess .si small{display:block;color:var(--muted);font-size:11px}
+.sess.done .si{text-decoration:line-through;opacity:.55}
+.sess button{border:0;border-radius:8px;padding:7px 10px;font-size:11.5px;font-weight:800;font-family:inherit;flex-shrink:0}
+.sess .chk{background:#dcfce7;color:var(--ok)}
+.sess.done .chk{background:#e5e7eb;color:var(--muted)}
+.sess .del{background:#fee2e2;color:var(--bad)}
+.sess.rev .dot{background:var(--amber)}
+.badge{display:inline-block;background:#eef2ff;color:#3730a3;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:800}
+.badge.warn{background:#fef3c7;color:#92400e}
+.badge.good{background:#dcfce7;color:#166534}
+.stat-grid{display:flex;gap:9px;margin:10px 0}
+.stat{flex:1;background:#f8f7ff;border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-size:20px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{font-size:11px;color:var(--muted)}
+.hours{display:flex;align-items:center;justify-content:center;gap:18px;margin:10px 0 4px}
+.hours button{width:46px;height:46px;border-radius:50%;border:2px solid #ddd6fe;background:#fff;color:var(--purple);font-size:24px;font-weight:800;font-family:inherit;line-height:1}
+.hours .val{font-size:40px;font-weight:900;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;min-width:120px;text-align:center}
+.hours .val small{display:block;font-size:12px;font-weight:700;color:var(--muted);background:none;-webkit-text-fill-color:var(--muted)}
+.days{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.stepline{display:flex;align-items:center;gap:8px;margin:2px 0 12px;font-size:12px;color:var(--muted)}
+.stepline i{width:22px;height:22px;border-radius:50%;background:#e9e7fb;color:#5b21b6;font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:11px}
+.stepline i.on{background:var(--grad);color:#fff}
+.field{display:block;margin:10px 0}
+.field label{display:block;font-size:12.5px;font-weight:800;margin-bottom:5px}
+.field input,.field select{width:100%;padding:11px;border:1.5px solid var(--line);border-radius:12px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
+.row2{display:flex;gap:8px}
+.row2>*{flex:1}
+.exam{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin:8px 0}
+.exam .cd{width:52px;height:52px;border-radius:14px;background:var(--grad);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0}
+.exam .cd b{font-size:17px;line-height:1}
+.exam .cd span{font-size:9px;opacity:.9}
+.exam .ei{flex:1;font-size:13.5px;font-weight:700}
+.exam .ei small{display:block;font-weight:600;color:var(--muted);font-size:11.5px;margin-top:2px}
+.ring{display:flex;align-items:center;gap:14px}
+.ring svg{flex-shrink:0}
+.sheet{position:fixed;inset:0;z-index:60;display:none}
+.sheet.on{display:block}
+.sheet .bg{position:absolute;inset:0;background:rgba(20,10,40,.45)}
+.sheet .box{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto;max-width:560px;margin:0 auto}
+.sheet .grab{width:42px;height:5px;border-radius:3px;background:#d1d5db;margin:0 auto 12px}
+.lrow{display:flex;gap:6px;align-items:center;margin:6px 0}
+.lrow select{flex:1;min-width:0;padding:9px;border:1.5px solid var(--line);border-radius:10px;font-size:13px;font-family:inherit;background:#fff}
+.note{background:#fef3c7;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.6;color:#78350f}
+.ok-note{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.6;color:#166534}
+.center{text-align:center}
+
+.del{background:#fee2e2;color:var(--bad);border:0;border-radius:8px;padding:7px 10px;font-size:11.5px;font-weight:800;font-family:inherit}
+
+</style>
+</head>
+<body>
+<header id="hdr"></header>
+<main id="app" class="wrap"></main>
+<nav id="dock" class="dockbg"></nav>
+<div id="sheet" class="sheet"></div>
+<script>
+/* =========================================================================
+   content.js - كل المحتوى بتاع التطبيق هنا وبس.
+   عشان تحط مواد الدرايف الحقيقية: املأ subjects وكل مادة فيها lectures،
+   وكل محاضرة فيها sections / quiz / recall زي الشكل اللي تحت بالظبط.
+   مفيش أي حاجة تانية في التطبيق محتاجة تتغير.
+   ========================================================================= */
+window.APP = { name: "مذاكرتي", sub: "خطة مذاكرة وامتحانات", version: "0.1" };
+
+/* الشكل اللي التطبيق بيقراه:
+   subjects: [{ id, name, short, icon, lectures: [{
+       id, title, slides, minutes,
+       sections: [{ t_ar, blocks:[{ar}] }],
+       quiz:     [{ q, o:[..], a, w }],
+       recall:   [{ q, a }]
+   }]}]
+*/
+window.CONTENT = (function () {
+  // ---- TEMP: مواد مؤقتة لحد ما فولدر الدرايف يوصل ----
+  var seed = [
+    { id: "s1", name: "مادة 1", short: "م1", icon: "🧬", titles: ["مقدمة المادة", "الوحدة الأولى", "الوحدة الثانية", "مراجعة عامة"] },
+    { id: "s2", name: "مادة 2", short: "م2", icon: "🔬", titles: ["مقدمة المادة", "الوحدة الأولى", "الوحدة الثانية", "مراجعة عامة"] },
+    { id: "s3", name: "مادة 3", short: "م3", icon: "🩻", titles: ["مقدمة المادة", "الوحدة الأولى", "الوحدة الثانية"] },
+    { id: "s4", name: "مادة 4", short: "م4", icon: "📷", titles: ["مقدمة المادة", "الوحدة الأولى", "الوحدة الثانية"] }
+  ];
+  function mk(s, i) {
+    var n = i + 1, lid = s.id + "l" + n;
+    return {
+      id: lid, title: s.titles[i], slides: 18, minutes: 45,
+      sections: [
+        { t_ar: "الفكرة الأساسية", blocks: [{ ar: "<p>محتوى مؤقت لمحاضرة " + n + " من " + s.name + ". أول ما فولدر الدرايف يوصل، النص الحقيقي بيتحط مكان السطور دي بالظبط، وكل حاجة تانية في التطبيق بتفضل زي ما هي.</p>" }] },
+        { t_ar: "نقاط مهمة", blocks: [{ ar: "<ul><li>النقطة الأولى في المحاضرة.</li><li>النقطة التانية اللي بتتسأل في الامتحان.</li><li>النقطة التالتة للمراجعة السريعة.</li></ul>" }] }
+      ],
+      quiz: [
+        { q: "سؤال تجريبي رقم ١ عن محتوى المحاضرة " + n + "؟", o: ["الإجابة الصح", "إجابة قريبة", "إجابة غلط"], a: 0, w: "ده شرح مختصر للإجابة الصح." },
+        { q: "سؤال تجريبي رقم ٢ عن محتوى المحاضرة " + n + "؟", o: ["اختيار أ", "الإجابة الصح", "اختيار ج"], a: 1, w: "ده شرح مختصر للإجابة الصح." },
+        { q: "سؤال تجريبي رقم ٣ عن محتوى المحاضرة " + n + "؟", o: ["اختيار أ", "اختيار ب", "الإجابة الصح"], a: 2, w: "ده شرح مختصر للإجابة الصح." }
+      ],
+      recall: [
+        { q: "اشرح أهم فكرة في المحاضرة " + n + ".", a: "الإجابة النموذجية بتتحط هنا مع المحتوى الحقيقي." },
+        { q: "اذكر نقطتين من المحاضرة " + n + ".", a: "الإجابة النموذجية بتتحط هنا مع المحتوى الحقيقي." }
+      ]
+    };
+  }
+  return {
+    subjects: seed.map(function (s) {
+      return { id: s.id, name: s.name, short: s.short, icon: s.icon, lectures: s.titles.map(function (t, i) { return mk(s, i); }) };
+    })
+  };
+})();
+
+</script>
+<script>
+/* مذاكرتي - shell + study plan + exam planner */
+(function () {
+"use strict";
+var C = window.CONTENT, SUBS = C.subjects, BY = {};
+SUBS.forEach(function (s) { BY[s.id] = s; });
+var KEY = "mystudy_v1";
+var DAYS = [[6, "السبت"], [0, "الأحد"], [1, "الاتنين"], [2, "التلات"], [3, "الأربع"], [4, "الخميس"], [5, "الجمعة"]];
+var SLOT = 45; // دقايق المحاضرة الواحدة
+
+/* ---------- state ---------- */
+function defState() {
+  return {
+    settings: { hours: 3, days: [6, 0, 1, 2, 3, 4], start: today(), built: false },
+    plan: {},            // 'YYYY-MM-DD' -> [{s,l,done,rev}]
+    exams: [],           // [{id,sub,date,time,plan:{date:[sessions]},built}]
+    prog: {},            // lid -> {read,quizBest,quizAtt,recall:{i:1}}
+    act: {}              // date -> {q,c}
+  };
+}
+var S = defState();
+try { var raw = localStorage.getItem(KEY); if (raw) S = merge(S, JSON.parse(raw)); } catch (e) {}
+function merge(a, b) { for (var k in b) { if (b[k] && typeof b[k] === "object" && !Array.isArray(b[k]) && a[k] && typeof a[k] === "object" && !Array.isArray(a[k])) merge(a[k], b[k]); else a[k] = b[k]; } return a; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+/* ---------- date helpers ---------- */
+function pad2(n) { return String(n).padStart(2, "0"); }
+function iso(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+function today() { return iso(new Date()); }
+function parse(s) { var a = s.split("-").map(Number); return new Date(a[0], a[1] - 1, a[2]); }
+function addDays(s, n) { var d = parse(s); d.setDate(d.getDate() + n); return iso(d); }
+function diffDays(a, b) { return Math.round((parse(b) - parse(a)) / 86400000); }
+function fmt(d) { return pad2(parse(d).getDate()) + "/" + pad2(parse(d).getMonth() + 1); }
+function bdi(x) { return "<bdi>" + x + "</bdi>"; }
+function satOf(d) { var wd = parse(d).getDay(); return addDays(d, -((wd + 1) % 7)); }
+function dayName(s) { return DAYS.filter(function (x) { return x[0] === parse(s).getDay(); })[0][1]; }
+function isAvail(s) { return S.settings.days.indexOf(parse(s).getDay()) >= 0; }
+function sessionsPerDay() { return Math.max(1, Math.floor(S.settings.hours * 60 / SLOT)); }
+function availDates(from, to) {
+  var out = [], d = from, guard = 0;
+  while (d <= to && guard++ < 400) { if (isAvail(d)) out.push(d); d = addDays(d, 1); }
+  return out;
+}
+
+/* ---------- lecture queue (interleaved across subjects) ---------- */
+function lectureQueue(subjectIds) {
+  var ids = subjectIds || SUBS.map(function (s) { return s.id; });
+  var tot = {}, ptr = {}, N = 0, q = [];
+  ids.forEach(function (k) { tot[k] = BY[k].lectures.length; ptr[k] = 0; N += tot[k]; });
+  for (var n = 0; n < N; n++) {
+    var best = null, bv = -1;
+    ids.forEach(function (k) { if (ptr[k] < tot[k]) { var v = (tot[k] - ptr[k]) / tot[k]; if (v > bv + 1e-9) { bv = v; best = k; } } });
+    q.push({ s: best, l: ptr[best] }); ptr[best]++;
+  }
+  return q;
+}
+
+/* ---------- schedule builder ---------- */
+function buildPlan(startISO, subjectIds) {
+  var q = lectureQueue(subjectIds), cap = sessionsPerDay();
+  var plan = {}, per = [], i = 0;
+  var last = addDays(startISO, 180);
+  var dates = availDates(startISO, last);
+  var di = 0;
+  while (i < q.length && di < dates.length) {
+    var d = dates[di++], slot = [];
+    for (var k = 0; k < cap && i < q.length; k++) { slot.push({ s: q[i].s, l: q[i].l, done: false }); i++; }
+    if (slot.length) plan[d] = slot;
+    per.push(slot.length);
+  }
+  // مراجعة أسبوعية يوم الجمعة لو فاضي
+  Object.keys(plan).forEach(function (d) {
+    if (parse(d).getDay() === 5 && plan[d].length) plan[d].push({ s: "rev", l: -1, done: false, label: "مراجعة الأسبوع" });
+  });
+  return plan;
+}
+function planRange(plan) {
+  var ks = Object.keys(plan).sort();
+  return ks.length ? { first: ks[0], last: ks[ks.length - 1] } : null;
+}
+function planStats(plan) {
+  var done = 0, total = 0;
+  Object.keys(plan).forEach(function (d) { plan[d].forEach(function (x) { total++; if (x.done) done++; }); });
+  return { done: done, total: total, pct: total ? Math.round(done / total * 100) : 0 };
+}
+function todaySessions(plan) {
+  return (plan[today()] || []);
+}
+function weekOf(plan, dateISO) {
+  var r = planRange(plan); if (!r) return 1;
+  var idx = diffDays(satOf(r.first), dateISO);
+  return Math.floor(Math.max(0, idx) / 7) + 1;
+}
+
+/* ---------- progress ---------- */
+function pct(n, d) { return d ? Math.round(n / d * 100) : 0; }
+function findLec(id) {
+  for (var i = 0; i < SUBS.length; i++) for (var j = 0; j < SUBS[i].lectures.length; j++) if (SUBS[i].lectures[j].id === id) return SUBS[i].lectures[j];
+  return null;
+}
+function lecProg(id) {
+  var L = findLec(id); if (!L) return 0;
+  var p = S.prog[id] || {}, rec = p.recall || {};
+  var rc = Object.keys(rec).filter(function (k) { return rec[k]; }).length;
+  var q = p.quizAtt ? p.quizBest : 0;
+  return Math.round((q + pct(rc, L.recall.length)) / 2);
+}
+function subjProg(sid) {
+  var s = BY[sid], ls = s.lectures;
+  if (!ls.length) return 0;
+  return Math.round(ls.reduce(function (a, l) { return a + lecProg(l.id); }, 0) / ls.length);
+}
+function overallProg() {
+  return Math.round(SUBS.reduce(function (a, s) { return a + subjProg(s.id); }, 0) / SUBS.length);
+}
+function streak() {
+  var n = 0, d = today();
+  for (var i = 0; i < 400; i++) { if (S.act[d] && (S.act[d].q || S.act[d].s)) { n++; d = addDays(d, -1); } else break; }
+  return n;
+}
+function act(d) { if (!S.act[d]) S.act[d] = { q: 0, c: 0, s: 0 }; return S.act[d]; }
+
+/* ---------- icons ---------- */
+var IC = {
+  book: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M20 18v3H6.5A2.5 2.5 0 0 1 4 18.5"/></svg>',
+  cal: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7 14h3M7 17.5h3M14 14h3M14 17.5h3"/></svg>',
+  target: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>',
+  chart: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V6M4 19h16"/><path d="M8 16v-4M12.5 16V9M17 16v-6"/></svg>',
+  flame: '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 2s1.5 3 4 5.5S20 12 20 14a8 8 0 1 1-16 0c0-1.6.6-3.2 1.7-4.6C7 7.6 9 6.4 9 6.4s.6 2 2 3c.4-2.6 1-5.4 1-7.4z"/></svg>',
+  check: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.2 5.2L20 6.6"/></svg>'
+};
+
+/* ---------- header + dock ---------- */
+var hdr = document.getElementById("hdr"), app = document.getElementById("app"), dockEl = document.getElementById("dock");
+function setHdr(title, sub, back) {
+  hdr.innerHTML = (back ? '<button class="tourbtn" style="margin:0 0 8px" onclick="' + back + '">&#8594; رجوع</button>' : "") +
+    '<div class="hrow"><h1>' + title + '</h1>' + (streak() > 1 ? '<span class="tourbtn">' + IC.flame + ' ' + streak() + '</span>' : "") + '</div>' +
+    (sub ? "<p>" + sub + "</p>" : "");
+}
+function setDock(active) {
+  var t = [["subjects", IC.book, "المواد"], ["schedule", IC.cal, "الجدول"], ["exams", IC.target, "الامتحانات"], ["progress", IC.chart, "تقدّمي"]];
+  dockEl.innerHTML = t.map(function (x) {
+    return '<button class="' + (active === x[0] ? "on" : "") + '" onclick="go(\'' + x[0] + '\')"><span class="em">' + x[1] + '</span>' + x[2] + "</button>";
+  }).join("");
+}
+
+/* ---------- view: subjects ---------- */
+function vSubjects() {
+  setHdr(window.APP.name, "اختاري المادة وابدئي من حيث وقفتي");
+  var h = '<div class="card"><div class="ring"><div style="flex:1"><h3 style="margin:0">تقدّمك الكلي</h3><div class="small">خلصت ' + overallProg() + '% من كل المواد</div><div class="bar" style="margin-top:8px"><div style="width:' + overallProg() + '%"></div></div></div>' +
+    '<div class="stat" style="flex:0 0 92px"><b>' + planStats(S.plan).done + '</b><span>جلسة خلصت</span></div></div></div>';
+  SUBS.forEach(function (s) {
+    var p = subjProg(s.id), done = s.lectures.filter(function (l) { return lecProg(l.id) >= 80; }).length;
+    h += '<button class="card subj" onclick="go(\'subject/' + s.id + '\')"><h2><span class="sicon">' + s.short + '</span>' + s.name + '</h2>' +
+      '<div class="lec">' + s.lectures.length + ' محاضرات · خلصت ' + done + '</div>' +
+      '<div class="bar"><div style="width:' + p + '%"></div></div><div class="pct">' + p + '%</div></button>';
+  });
+  h += '<div class="note" style="margin-top:14px">المحتوى اللي جوه المواد مؤقت لحد ما فولدر الدرايف يوصل. الشكل والتابات والجداول كلها شغالة على المحتوى الحقيقي زي ما هي.</div>';
+  app.innerHTML = h;
+}
+
+/* ---------- view: one subject ---------- */
+function vSubject(sid) {
+  var s = BY[sid]; if (!s) return go("subjects");
+  setHdr(s.name, "اختاري المحاضرة", "go('subjects')");
+  var h = "";
+  s.lectures.forEach(function (l, i) {
+    var p = lecProg(l.id);
+    h += '<button class="card subj' + (p >= 80 ? " done" : "") + '" onclick="go(\'lecture/' + l.id + '/learn\')"><h2>' + (p >= 80 ? IC.check + " " : "") + "المحاضرة " + (i + 1) + "</h2>" +
+      '<div class="lec">' + l.title + '</div><div class="bar"><div style="width:' + p + '%"></div></div>' +
+      '<div class="pct">' + l.quiz.length + " أسئلة · " + l.recall.length + " تسميع · " + p + "%</div></button>";
+  });
+  app.innerHTML = h;
+}
+
+/* ---------- view: lecture ---------- */
+function vLecture(id, tab) {
+  var L = findLec(id); if (!L) return go("subjects");
+  var subj = SUBS.filter(function (s) { return s.lectures.some(function (l) { return l.id === id; }); })[0];
+  setHdr(L.title, subj.name, "go('subject/" + subj.id + "')");
+  var tabs = [["learn", "شرح"], ["notes", "ملخص"], ["doctor", "الدكتور"], ["recall", "تسميع"], ["prog", "تقدّمي"]];
+  var h = '<div class="tabs">' + tabs.map(function (t) { return '<button class="' + (tab === t[0] ? "on" : "") + '" onclick="go(\'lecture/' + id + "/" + t[0] + '\')">' + t[1] + "</button>"; }).join("") + "</div>";
+  if (tab === "learn") {
+    L.sections.forEach(function (sec, i) {
+      h += '<div class="card"><h3>' + sec.t_ar + '</h3>' + sec.blocks.map(function (b) { return '<div style="font-size:14.5px;line-height:1.8">' + b.ar + "</div>"; }).join("") + "</div>";
+    });
+    h += '<button class="btn" onclick="markRead(\'' + id + '\')">علّمي إنك خلصتي الشرح ✓</button>';
+  } else if (tab === "notes") {
+    h += '<div class="card"><h3>ملخص سريع</h3>' + L.recall.map(function (r) { return '<div class="sess"><div class="dot"></div><div class="si">' + r.q + "</div></div>"; }).join("") + "</div>";
+  } else if (tab === "doctor") {
+    h += '<div class="card"><h3>الدكتور · أسئلة</h3><div class="small">' + L.quiz.length + " أسئلة اختيار من متعدد.</div>";
+    L.quiz.forEach(function (q, qi) {
+      h += '<div style="margin:14px 0"><div style="font-weight:800;font-size:14px;line-height:1.6">' + (qi + 1) + ". " + q.q + "</div>" +
+        q.o.map(function (o, oi) {
+          var p = S.prog[id] || {}, sel = p["q" + qi];
+          var cls = sel === undefined ? "" : (oi === q.a ? " ok" : (oi === sel ? " bad" : ""));
+          return '<button class="sess' + cls + '" style="width:100%;text-align:right;font-family:inherit" onclick="answer(\'' + id + "'," + qi + "," + oi + ')"><div class="si">' + o + "</div></button>";
+        }).join("") + "</div>";
+    });
+    h += "</div>";
+  } else if (tab === "recall") {
+    h += '<div class="card"><h3>تسميع</h3>';
+    L.recall.forEach(function (r, i) {
+      var p = S.prog[id] || {}, done = (p.recall || {})[i];
+      h += '<div class="sess' + (done ? " done" : "") + '"><div class="si">' + r.q + "<small>" + (done ? "✓ اتسمّعت" : "جاوبي بصوتك الأول") + "</small></div>" +
+        '<button class="chk" onclick="recallDone(\'' + id + "'," + i + ')">' + (done ? "✓" : "تم") + "</button></div>";
+    });
+    h += "</div>";
+  } else {
+    var p = lecProg(id), pr = S.prog[id] || {};
+    h += '<div class="card center"><div class="stat" style="background:none"><b style="font-size:44px">' + p + '%</b><span>تقدّم المحاضرة</span></div>' +
+      '<div class="small">أفضل نتيجة في الدكتور: ' + (pr.quizBest || 0) + "% · محاولات: " + (pr.quizAtt || 0) + "</div>" +
+      '<div class="bar" style="margin-top:10px"><div style="width:' + p + '%"></div></div></div>';
+  }
+  app.innerHTML = h;
+}
+function markRead(id) { S.prog[id] = S.prog[id] || {}; S.prog[id].read = true; act(today()).s = (act(today()).s || 0) + 1; save(); go("lecture/" + id + "/notes"); }
+function answer(id, qi, oi) {
+  var L = findLec(id), q = L.quiz[qi], p = S.prog[id] = S.prog[id] || {};
+  if (p["q" + qi] !== undefined) return;
+  p["q" + qi] = oi; p.quizAtt = (p.quizAtt || 0) + 1;
+  var right = L.quiz.filter(function (x, i) { return p["q" + i] === x.a; }).length;
+  p.quizBest = Math.max(p.quizBest || 0, Math.round(right / L.quiz.length * 100));
+  var a = act(today()); a.q++; if (oi === q.a) a.c++;
+  save(); go("lecture/" + id + "/doctor");
+}
+function recallDone(id, i) { var p = S.prog[id] = S.prog[id] || {}; p.recall = p.recall || {}; p.recall[i] = !p.recall[i]; act(today()).s = (act(today()).s || 0) + 1; save(); go("lecture/" + id + "/recall"); }
+
+/* ---------- view: schedule ---------- */
+function vSchedule(built) {
+  setHdr("جدول المذاكرة", "مبني على عدد الساعات اللي عندك");
+  var plan = S.plan, r = planRange(plan), st = planStats(plan);
+  if (!r) {
+    app.innerHTML = '<div class="card center"><h3 style="margin-top:0">لسّه مفيش جدول</h3><div class="small">قوليلنا عندك كام ساعة في اليوم، وإحنا نوزّع المحاضرات على الأيام اللي تناسبك.</div><button class="btn" onclick="go(\'schedule/build\')">اعملي جدولي</button></div>';
+    return;
+  }
+  var h = "";
+  if (built) h += '<div class="ok-note" style="margin-bottom:10px">✓ الجدول اتبنى: ' + sessionsPerDay() + " جلسات في اليوم، من " + fmt(r.first) + " لـ " + fmt(r.last) + ".</div>";
+  h += '<div class="card"><h3 style="margin-top:0">خطتك الحالية</h3>' +
+    '<div class="stat-grid"><div class="stat"><b>' + S.settings.hours + '</b><span>ساعة في اليوم</span></div>' +
+    '<div class="stat"><b>' + sessionsPerDay() + '</b><span>جلسة في اليوم</span></div>' +
+    '<div class="stat"><b>' + diffDays(today(), r.last) + '</b><span>يوم متبقي</span></div></div>' +
+    '<div class="bar" style="margin:8px 0"><div style="width:' + st.pct + '%"></div></div>' +
+    '<div class="pct">' + bdi(st.done + "/" + st.total) + " جلسة خلصت · " + bdi(st.pct + "%") + '</div>' +
+    '<button class="btn ghost mini" onclick="go(\'schedule/build\')">غيّري الساعات وأعيدي بناء الجدول</button></div>';
+
+  var wk = weekOf(plan, today()), maxW = weekOf(plan, r.last);
+  h += '<div class="card" style="padding:12px"><div class="weekrow">';
+  for (var w = 1; w <= maxW; w++) h += '<button class="' + (w === wk ? "on" : "") + '" onclick="setWeek(' + w + ')">أسبوع ' + w + "</button>";
+  h += "</div>";
+  var base = addDays(satOf(r.first), (weekView - 1) * 7);
+  DAYS.forEach(function (d, i) {
+    var ds = addDays(base, i), list = plan[ds] || [], isToday = ds === today();
+    h += '<div class="daycol"><div class="dh"><b>' + d[1] + ' <small style="color:#6b7280;font-weight:600">' + bdi(fmt(ds)) + "</small></b>" +
+      (isToday ? '<span class="today">اليوم</span>' : (list.length ? "" : '<span class="small">راحة</span>')) +
+      '<button class="chip" style="padding:4px 9px;font-size:11px" onclick="openEdit(\'' + ds + '\')">تعديل</button></div>';
+    if (!list.length) h += '<div class="small" style="margin:6px 0">مفيش جلسات</div>';
+    list.forEach(function (x, i) {
+      var lab = x.rev || x.s === "rev" ? "مراجعة الأسبوع" : BY[x.s].name + " · محاضرة " + (x.l + 1);
+      var sub = x.rev || x.s === "rev" ? "أسئلة وتسميع" : BY[x.s].lectures[x.l].title;
+      h += '<div class="sess' + (x.done ? " done" : "") + (x.rev ? " rev" : "") + '"><div class="dot"></div><div class="si">' + lab +
+        "<small>" + sub + "</small></div>" +
+        '<button class="chk" onclick="toggleSess(\'' + ds + '\',' + i + ')">' + (x.done ? "✓" : "تم") + "</button>" +
+        '<button class="del" onclick="delSess(\'' + ds + '\',' + i + ')">✕</button></div>';
+    });
+    h += "</div>";
+  });
+  h += "</div>";
+  app.innerHTML = h;
+}
+var weekView = 1;
+function setWeek(w) { weekView = w; render(); }
+function toggleSess(ds, i) { var x = S.plan[ds][i]; x.done = !x.done; if (x.done) act(ds).s = (act(ds).s || 0) + 1; save(); render(); }
+function delSess(ds, i) { S.plan[ds].splice(i, 1); if (!S.plan[ds].length) delete S.plan[ds]; save(); render(); }
+
+/* ---------- view: schedule builder ---------- */
+var bstep = 1;
+function vBuild() {
+  setHdr("اعملي جدولك", "خطوتين وبس", "go('schedule')");
+  var h = '<div class="stepline"><i class="on">1</i> ساعاتك <span style="opacity:.5">—</span> <i class="' + (bstep > 1 ? "on" : "") + '">2</i> الجدول</div>';
+  if (bstep === 1) {
+    h += '<div class="card"><h3 style="margin-top:0">كام ساعة فاضية للمذاكرة في اليوم؟</h3>' +
+      '<div class="hours"><button onclick="hoursStep(-0.5)">−</button><div class="val">' + S.settings.hours + '<small>ساعة في اليوم</small></div><button onclick="hoursStep(0.5)">+</button></div>' +
+      '<div class="small center">يعني حوالي ' + sessionsPerDay() + ' جلسات في اليوم، كل جلسة محاضرة (' + SLOT + ' دقيقة).</div>' +
+      '<div style="margin-top:14px"><label style="font-size:12.5px;font-weight:800">أيام المذاكرة</label><div class="days">' +
+      DAYS.map(function (d) { return '<button class="chip ' + (S.settings.days.indexOf(d[0]) >= 0 ? "on" : "") + '" onclick="toggleDay(' + d[0] + ')">' + d[1] + "</button>"; }).join("") +
+      '</div></div>' +
+      '<label class="field"><span style="font-size:12.5px;font-weight:800;display:block;margin-bottom:5px">نبدأ من</span><input type="date" value="' + S.settings.start + '" onchange="S.settings.start=this.value;save();render()"></label>' +
+      '<button class="btn" onclick="bstep=2;render()">شوفي الجدول</button></div>';
+  } else {
+    var plan = buildPlan(S.settings.start), r = planRange(plan), total = 0;
+    Object.keys(plan).forEach(function (d) { total += plan[d].length; });
+    var perSub = SUBS.map(function (s) { return "<bdi>" + s.short + " (" + s.lectures.length + ")</bdi>"; }).join(" · ");
+    var span = r ? diffDays(r.first, r.last) + 1 : 0;
+    h += '<div class="card"><h3 style="margin-top:0">الجدول اللي هيطلعلك</h3>' +
+      '<div class="stat-grid"><div class="stat"><b>' + sessionsPerDay() + '</b><span>جلسة في اليوم</span></div>' +
+      '<div class="stat"><b>' + total + '</b><span>جلسة كلها</span></div>' +
+      '<div class="stat"><b>' + span + '</b><span>يوم</span></div></div>' +
+      '<div class="small">من ' + (r ? dayName(r.first) + " " + bdi(fmt(r.first)) : "-") + " لـ " + (r ? dayName(r.last) + " " + bdi(fmt(r.last)) : "-") + "</div>" +
+      '<div class="small" style="margin-top:6px">المحاضرات: ' + perSub + "</div>" +
+      '<div class="small" style="margin-top:8px">كل يوم فيه ' + sessionsPerDay() + " محاضرات من مواد مختلفة بالتبادل، والجمعة مراجعة.</div>" +
+      '<button class="btn" onclick="applyBuild()">اعتمدي الجدول</button>' +
+      '<button class="btn ghost mini" onclick="bstep=1;render()">ارجعي للساعات</button></div>';
+  }
+  app.innerHTML = h;
+}
+function hoursStep(d) { S.settings.hours = Math.min(10, Math.max(0.5, S.settings.hours + d)); save(); render(); }
+function toggleDay(d) { var i = S.settings.days.indexOf(d); if (i >= 0) S.settings.days.splice(i, 1); else S.settings.days.push(d); save(); render(); }
+function applyBuild() {
+  var old = S.plan, doneMap = {};
+  Object.keys(old).forEach(function (d) { old[d].forEach(function (x) { if (x.done) doneMap[x.s + "|" + x.l] = 1; }); });
+  var plan = buildPlan(S.settings.start);
+  Object.keys(plan).forEach(function (d) { plan[d].forEach(function (x) { if (doneMap[x.s + "|" + x.l]) x.done = true; }); });
+  S.plan = plan; S.settings.built = true; weekView = weekOf(plan, today()); save(); go("schedule/built");
+}
+
+/* ---------- edit-day sheet ---------- */
+var edit = null;
+function openEdit(ds) {
+  var rows = (S.plan[ds] || []).filter(function (x) { return !x.rev && x.s !== "rev"; }).map(function (x) { return { s: x.s, l: x.l }; });
+  edit = { ds: ds, rows: rows };
+  drawSheet();
+}
+function drawSheet() {
+  var sh = document.getElementById("sheet");
+  if (!edit) { sh.className = "sheet"; sh.innerHTML = ""; return; }
+  var h = '<div class="bg" onclick="closeEdit()"></div><div class="box"><div class="grab"></div>' +
+    '<h3 style="margin:0 0 4px">تعديل يوم ' + dayName(edit.ds) + " " + fmt(edit.ds) + '</h3>' +
+    '<div class="small" style="margin-bottom:8px">غيّري عدد المحاضرات واختاري اللي هتذاكريه بالظبط.</div>';
+  edit.rows.forEach(function (r, i) {
+    h += '<div class="lrow"><select onchange="editSet(' + i + ',\'s\',this.value)">' +
+      SUBS.map(function (s) { return '<option value="' + s.id + '"' + (s.id === r.s ? " selected" : "") + ">" + s.name + "</option>"; }).join("") + "</select>" +
+      '<select onchange="editSet(' + i + ',\'l\',this.value)">' +
+      BY[r.s].lectures.map(function (l, j) { return '<option value="' + j + '"' + (j === r.l ? " selected" : "") + ">محاضرة " + (j + 1) + "</option>"; }).join("") + "</select>" +
+      '<button class="del" onclick="editDel(' + i + ')">حذف</button></div>';
+  });
+  if (!edit.rows.length) h += '<div class="small">اليوم دا هيبقى راحة.</div>';
+  h += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="chip" onclick="editAdd()">+ محاضرة</button>' +
+    '<button class="btn" style="flex:1;padding:9px;margin:0" onclick="editSave()">حفظ</button>' +
+    '<button class="chip" onclick="closeEdit()">إلغاء</button></div></div>';
+  sh.className = "sheet on"; sh.innerHTML = h;
+}
+function editSet(i, k, v) { if (k === "s") { edit.rows[i].s = v; edit.rows[i].l = 0; } else edit.rows[i].l = +v; drawSheet(); }
+function editDel(i) { edit.rows.splice(i, 1); drawSheet(); }
+function editAdd() { edit.rows.push({ s: SUBS[0].id, l: 0 }); drawSheet(); }
+function closeEdit() { edit = null; drawSheet(); }
+function editSave() {
+  var ds = edit.ds, old = S.plan[ds] || [];
+  var nl = edit.rows.map(function (r) {
+    var o = old.filter(function (x) { return x.s === r.s && x.l === r.l; })[0];
+    return { s: r.s, l: r.l, done: o ? !!o.done : false };
+  });
+  var rev = old.filter(function (x) { return x.rev || x.s === "rev"; });
+  var all = nl.concat(rev);
+  if (all.length) S.plan[ds] = all; else delete S.plan[ds];
+  save(); closeEdit(); render();
+}
+
+/* ---------- exams ---------- */
+function examById(id) { return S.exams.filter(function (e) { return e.id === id; })[0]; }
+function buildExamPlan(e) {
+  var from = today(), to = addDays(e.date, -1);
+  var dates = availDates(from, to);
+  if (!dates.length) return {};
+  var lecs = BY[e.sub].lectures, cap = sessionsPerDay();
+  var revDays = Math.max(1, Math.round(dates.length * 0.3));
+  var firstPassDays = Math.max(1, dates.length - revDays);
+  var plan = {}, i = 0, per = Math.max(1, Math.ceil(lecs.length / firstPassDays));
+  dates.forEach(function (d, di) {
+    var slot = [];
+    if (di < firstPassDays) {
+      for (var k = 0; k < Math.min(cap, per) && i < lecs.length; k++) { slot.push({ s: e.sub, l: i, done: false }); i++; }
+    } else {
+      slot.push({ rev: true, s: e.sub, done: false, label: di === dates.length - 1 ? "مراجعة نهائية قبل الامتحان" : "مراجعة: أسئلة وتسميع" });
+      if (cap > 2) slot.push({ rev: true, s: e.sub, done: false, label: "حل أسئلة المحاضرات اللي فاتت" });
+    }
+    if (slot.length) plan[d] = slot;
+  });
+  // أي محاضرات فاضلة تتحط في آخر يوم مذاكرة قبل المراجعة
+  if (i < lecs.length) {
+    var target = dates[firstPassDays - 1];
+    plan[target] = plan[target] || [];
+    while (i < lecs.length) { plan[target].push({ s: e.sub, l: i, done: false }); i++; }
+  }
+  return plan;
+}
+function vExams() {
+  setHdr("الامتحانات", "حدد تاريخ الامتحان، وإحنا نظبط الجدول");
+  var h = "";
+  if (S.exams.length) {
+    var nx = S.exams.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; })[0];
+    var nl = diffDays(today(), nx.date), nst = planStats(nx.plan || {});
+    h += '<div class="card"><h3 style="margin-top:0">أقرب امتحان</h3>' +
+      '<div style="display:flex;align-items:center;gap:12px"><div class="cd" style="width:62px;height:62px;border-radius:18px;background:var(--grad);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0"><b style="font-size:21px;line-height:1">' + Math.max(0, nl) + '</b><span style="font-size:9px">يوم</span></div>' +
+      '<div style="flex:1"><b>' + BY[nx.sub].name + '</b><div class="small">' + dayName(nx.date) + " " + bdi(fmt(nx.date)) + (nx.time ? " · " + bdi(nx.time) : "") + "</div>" +
+      '<div class="bar" style="margin-top:6px"><div style="width:' + nst.pct + '%"></div></div>' +
+      '<div class="small">' + bdi(nst.done + "/" + nst.total) + " جلسة خلصت من خطة المادة</div></div></div>" +
+      '<button class="btn ghost mini" onclick="go(\'exam/' + nx.id + '\')">افتح خطة المادة</button></div>';
+  }
+  if (!S.exams.length) {
+    h += '<div class="card center"><h3 style="margin-top:0">مفيش امتحانات مسجلة</h3><div class="small">أضف مادة وتاريخها، والتطبيق يبني لك جدول مخصوص ليها.</div></div>';
+  }
+  if (S.exams.length > 1) h += '<div class="small" style="margin:14px 4px 0;font-weight:800">كل الامتحانات</div>';
+  S.exams.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }).forEach(function (e) {
+    var left = diffDays(today(), e.date), st = planStats(e.plan || {});
+    h += '<div class="exam" onclick="go(\'exam/' + e.id + '\')"><div class="cd"><b>' + Math.max(0, left) + '</b><span>يوم</span></div>' +
+      '<div class="ei">' + BY[e.sub].name + "<small>" + dayName(e.date) + " " + bdi(fmt(e.date)) + (e.time ? " · " + bdi(e.time) : "") + "</small>" +
+      '<div class="bar" style="margin-top:6px;height:6px"><div style="width:' + st.pct + '%"></div></div></div></div>';
+  });
+  h += '<button class="btn" onclick="go(\'exams/new\')">+ ضيفي امتحان</button>';
+  app.innerHTML = h;
+}
+function vExamNew() {
+  setHdr("امتحان جديد", "اختاري المادة والتاريخ", "go('exams')");
+  var sub = newExam.sub, d = newExam.date, t = newExam.time;
+  var left = d ? diffDays(today(), d) : 0, lecs = BY[sub].lectures.length;
+  app.innerHTML = '<div class="card"><h3 style="margin-top:0">بيانات الامتحان</h3>' +
+    '<label class="field"><span style="font-size:12.5px;font-weight:800;display:block;margin-bottom:5px">المادة</span>' +
+    '<select onchange="newExam.sub=this.value;render()">' + SUBS.map(function (s) { return '<option value="' + s.id + '"' + (s.id === sub ? " selected" : "") + ">" + s.name + "</option>"; }).join("") + "</select></label>" +
+    '<div class="row2"><label class="field"><span style="font-size:12.5px;font-weight:800;display:block;margin-bottom:5px">تاريخ الامتحان</span><input type="date" value="' + d + '" onchange="newExam.date=this.value;render()"></label>' +
+    '<label class="field"><span style="font-size:12.5px;font-weight:800;display:block;margin-bottom:5px">الساعة</span><input type="time" value="' + (t || "09:00") + '" onchange="newExam.time=this.value"></label></div>' +
+    (d ? '<div class="ok-note">باقي ' + Math.max(0, left) + " يوم · " + lecs + " محاضرة · حوالي " + Math.ceil(lecs / sessionsPerDay()) + " يوم مذاكرة + مراجعة</div>" : "") +
+    '<button class="btn" onclick="addExam()">اعملي جدول المادة دي</button></div>';
+}
+var newExam = { sub: SUBS[0].id, date: addDays(today(), 14), time: "09:00" };
+function addExam() {
+  if (!newExam.date) return;
+  var e = { id: "e" + Date.now(), sub: newExam.sub, date: newExam.date, time: newExam.time, built: true };
+  e.plan = buildExamPlan(e);
+  S.exams.push(e); save(); go("exam/" + e.id);
+}
+function vExam(id) {
+  var e = examById(id); if (!e) return go("exams");
+  var left = diffDays(today(), e.date), st = planStats(e.plan || {});
+  setHdr(BY[e.sub].name, "امتحان " + dayName(e.date) + " " + fmt(e.date) + (e.time ? " · " + e.time : ""), "go('exams')");
+  var h = '<div class="card"><div class="ring"><div class="cd" style="width:64px;height:64px;border-radius:18px;background:var(--grad);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center"><b style="font-size:22px;line-height:1">' + Math.max(0, left) + '</b><span style="font-size:9px">يوم</span></div>' +
+    '<div style="flex:1"><h3 style="margin:0">خطة المادة</h3><div class="small">' + bdi(st.done + "/" + st.total) + " جلسة · " + bdi(st.pct + "%") + "</div><div class=\"bar\" style=\"margin-top:6px\"><div style=\"width:" + st.pct + '%"></div></div></div></div>' +
+    '<button class="btn ghost mini" onclick="rebuildExam(\'' + e.id + '\')">أعيدي بناء الخطة</button></div>';
+  h += '<div class="card" style="padding:12px"><h3 style="margin:0 0 6px;font-size:15px">يوم بيوم</h3>';
+  var ks = Object.keys(e.plan || {}).sort();
+  ks.forEach(function (d) {
+    h += '<div class="daycol"><div class="dh"><b>' + dayName(d) + ' <small style="color:#6b7280;font-weight:600">' + fmt(d) + "</small></b>" + (d === today() ? '<span class="today">اليوم</span>' : "") + "</div>";
+    e.plan[d].forEach(function (x, i) {
+      var lab = x.rev ? x.label : "محاضرة " + (x.l + 1) + " — " + BY[e.sub].lectures[x.l].title;
+      h += '<div class="sess' + (x.done ? " done" : "") + (x.rev ? " rev" : "") + '"><div class="dot"></div><div class="si">' + lab + "</div>" +
+        '<button class="chk" onclick="toggleExam(\'' + e.id + '\',\'' + d + '\',' + i + ')">' + (x.done ? "✓" : "تم") + "</button></div>";
+    });
+    h += "</div>";
+  });
+  h += "</div>";
+  app.innerHTML = h;
+}
+function toggleExam(id, d, i) { var e = examById(id); e.plan[d][i].done = !e.plan[d][i].done; if (e.plan[d][i].done) act(today()).s = (act(today()).s || 0) + 1; save(); render(); }
+function rebuildExam(id) { var e = examById(id); var keep = {}; Object.keys(e.plan || {}).forEach(function (d) { e.plan[d].forEach(function (x) { if (x.done) keep[x.s + "|" + x.l] = 1; }); }); e.plan = buildExamPlan(e); Object.keys(e.plan).forEach(function (d) { e.plan[d].forEach(function (x) { if (keep[x.s + "|" + x.l]) x.done = true; }); }); save(); render(); }
+
+/* ---------- progress ---------- */
+function vProgress() {
+  setHdr("تقدّمي", "كل حاجة في مكان واحد");
+  var q = 0, c = 0, sess = 0;
+  Object.keys(S.act).forEach(function (d) { q += S.act[d].q || 0; c += S.act[d].c || 0; sess += S.act[d].s || 0; });
+  var st = planStats(S.plan);
+  var h = '<div class="card center"><div class="stat" style="background:none"><b style="font-size:46px">' + overallProg() + '%</b><span>التقدّم الكلي</span></div>' +
+    '<div class="stat-grid"><div class="stat"><b>' + st.done + '</b><span>جلسة خلصت</span></div><div class="stat"><b>' + streak() + '</b><span>أيام متواصلة</span></div><div class="stat"><b>' + pct(c, q) + '%</b><span>دقة الأسئلة</span></div></div></div>';
+  h += '<div class="card"><h3 style="margin-top:0">المواد</h3>';
+  SUBS.forEach(function (s) {
+    var p = subjProg(s.id);
+    h += '<div class="prow" style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700"><span>' + s.name + '</span><span class="small">' + p + '%</span></div><div class="bar" style="margin-top:5px"><div style="width:' + p + '%"></div></div></div>';
+  });
+  h += "</div>";
+  if (S.exams.length) {
+    h += '<div class="card"><h3 style="margin-top:0">أقرب امتحانات</h3>';
+    S.exams.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }).slice(0, 3).forEach(function (e) {
+      h += '<div class="sess" onclick="go(\'exam/' + e.id + '\')"><div class="dot"></div><div class="si">' + BY[e.sub].name + "<small>" + fmt(e.date) + "</small></div><span class=\"badge\">" + Math.max(0, diffDays(today(), e.date)) + " يوم</span></div>";
+    });
+    h += "</div>";
+  }
+  app.innerHTML = h;
+}
+
+/* ---------- routing ---------- */
+function route() {
+  var p = (location.hash || "#/subjects").replace(/^#\/?/, "");
+  var parts = p.split("/");
+  var main = parts[0] || "subjects";
+  if (main === "subject") { setDock("subjects"); return vSubject(parts[1]); }
+  if (main === "lecture") { setDock("subjects"); return vLecture(parts[1], parts[2] || "learn"); }
+  if (main === "schedule") {
+    setDock("schedule");
+    if (parts[1] === "build") { bstep = parts[2] === "2" ? 2 : 1; return vBuild(); }
+    if (parts[1] === "edit") { vSchedule(false); return openEdit(parts[2]); }
+    return vSchedule(parts[1] === "built");
+  }
+  if (main === "exams") { setDock("exams"); if (parts[1] === "new") return vExamNew(); return vExams(); }
+  if (main === "exam") { setDock("exams"); return vExam(parts[1]); }
+  if (main === "progress") { setDock("progress"); return vProgress(); }
+  setDock("subjects"); return vSubjects();
+}
+function go(p) { if (location.hash === "#/" + p) render(); else location.hash = "#/" + p; }
+function render() { route(); window.scrollTo(0, 0); }
+window.go = go; window.setWeek = setWeek; window.toggleSess = toggleSess; window.delSess = delSess;
+window.hoursStep = hoursStep; window.toggleDay = toggleDay; window.applyBuild = applyBuild;
+window.openEdit = openEdit; window.editSet = editSet; window.editDel = editDel; window.editAdd = editAdd;
+window.editSave = editSave; window.closeEdit = closeEdit; window.answer = answer; window.recallDone = recallDone;
+window.markRead = markRead; window.toggleExam = toggleExam; window.rebuildExam = rebuildExam;
+
+/* ---------- demo seed (للعرض بس: ?demo=1) ---------- */
+function seedDemo() {
+  S.settings = { hours: 2, days: [6, 0, 1, 2, 3, 4], start: satOf(today()), built: true };
+  S.plan = buildPlan(S.settings.start);
+  var doneCount = 0;
+  Object.keys(S.plan).sort().forEach(function (d) { if (d < today()) S.plan[d].forEach(function (x) { x.done = true; doneCount++; }); });
+  var d0 = addDays(today(), -3);
+  for (var i = 0; i < 4; i++) S.act[addDays(today(), -i)] = { q: 12, c: 9, s: 3 };
+  S.prog["s1l1"] = { read: true, quizBest: 100, quizAtt: 1, recall: { 0: true, 1: true } };
+  S.prog["s1l2"] = { read: true, quizBest: 66, quizAtt: 1, recall: { 0: true } };
+  S.prog["s2l1"] = { read: true, quizBest: 100, quizAtt: 2, recall: { 0: true, 1: true } };
+  S.prog["s3l1"] = { read: true, quizBest: 33, quizAtt: 1, recall: {} };
+  var e1 = { id: "e1", sub: "s1", date: addDays(today(), 11), time: "09:00", built: true };
+  e1.plan = buildExamPlan(e1);
+  var e2 = { id: "e2", sub: "s2", date: addDays(today(), 19), time: "11:30", built: true };
+  e2.plan = buildExamPlan(e2);
+  S.exams = [e1, e2];
+  var em = 0;
+  Object.keys(e1.plan).sort().forEach(function (d) { if (em < 3) { e1.plan[d].forEach(function (x) { x.done = true; em++; }); } });
+  weekView = weekOf(S.plan, today());
+}
+if (/[?&]demo=1/.test(location.search)) seedDemo();
+
+window.addEventListener("hashchange", render);
+document.title = window.APP.name;
+render();
+})();
+/* debug */
+
+</script>
+
+</body>
+</html>
