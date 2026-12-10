@@ -117,6 +117,29 @@ header p{margin:4px 0 0;opacity:.85;font-size:13px}
 .tourskip{position:fixed;top:calc(12px + env(safe-area-inset-top));left:12px;z-index:301;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.6);color:#fff;border-radius:99px;padding:7px 14px;font-size:12.5px;font-weight:800;font-family:inherit}
 .tourbadge{display:inline-flex;align-items:center;background:#eef2ff;color:#4338ca;border-radius:99px;padding:4px 11px;font-size:12px;font-weight:800;margin-bottom:10px}
 
+/* ---------- per-slide cards (my-3go pattern) ---------- */
+.card.sl{padding:14px 14px 10px}
+.slh{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+.slh h3{margin:0;flex:1;font-size:15.5px;line-height:1.5}
+.ensw{flex:0 0 auto;display:flex;align-items:center;gap:6px;border:2px solid #7c5cf0;background:#fff;color:#5b3fd0;border-radius:999px;padding:3px 8px 3px 10px;font-family:inherit;font-size:11px;font-weight:800;line-height:1}
+.ensw i{display:block;width:14px;height:14px;border-radius:50%;background:#7c5cf0}
+.card.aron .ensw{background:#7c5cf0;color:#fff}
+.card.aron .ensw i{background:#fff}
+.enp{margin:0 0 8px;font-size:14px;line-height:1.75}
+.arbox{display:none;margin:0 0 10px;padding:10px 12px;background:#f4f0ff;border-right:3px solid #7c5cf0;border-radius:8px;font-size:13.5px;line-height:1.9}
+.card.aron .arbox{display:block}
+.artag{display:inline-block;font-size:10px;font-weight:800;color:#7c5cf0;margin-inline-end:6px}
+.slnote{font-size:12px;color:#8a8a99;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.chip{background:#efeaff;color:#5b3fd0;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:700;direction:ltr}
+.slfoot{font-size:10.5px;color:#a5a5b5;margin-top:6px;direction:ltr}
+
+.slh h3{direction:ltr;text-align:left}
+.enp{direction:ltr;text-align:left}
+.slnote{direction:ltr;text-align:left}
+.chips{direction:ltr;justify-content:flex-start}
+.slfoot{text-align:left}
+
 </style>
 </head>
 <body>
@@ -125,11 +148,13 @@ header p{margin:4px 0 0;opacity:.85;font-size:13px}
 <nav id="dock" class="dockbg"></nav>
 <div id="sheet" class="sheet"></div>
 <script src="content.js"></script>
+<script src="content-b.js"></script>
 <script>
 /* مذاكرتي - shell + study plan + exam planner */
 (function () {
 "use strict";
 var C = window.CONTENT, SUBS = C.subjects, BY = {};
+if (window.CONTENT_B) { var CB = window.CONTENT_B.lectures || {}; SUBS.forEach(function (s) { s.lectures.forEach(function (l) { var b = CB[l.id]; if (b) { for (var k in b) { if (l[k] === undefined) l[k] = b[k]; } } }); }); }
 SUBS.forEach(function (s) { BY[s.id] = s; });
 var KEY = "mystudy_v1";
 var DAYS = [[6, "السبت"], [0, "الأحد"], [1, "الاتنين"], [2, "التلات"], [3, "الأربع"], [4, "الخميس"], [5, "الجمعة"]];
@@ -289,13 +314,13 @@ app.innerHTML = h;
 /* ---------- view: one subject ---------- */
 function vSubject(sid) {
 var s = BY[sid]; if (!s) return go("subjects");
-setHdr(s.name, "اختاري المحاضرة", "go('subjects')");
+setHdr(s.name, "Choose a lecture", "go('subjects')");
 var h = "";
 s.lectures.forEach(function (l, i) {
 var p = lecProg(l.id);
-h += '<button class="card subj' + (p >= 80 ? " done" : "") + '" onclick="go(\'lecture/' + l.id + '/learn\')"><h2>' + (p >= 80 ? IC.check + " " : "") + "المحاضرة " + (i + 1) + "</h2>" +
+h += '<button class="card subj' + (p >= 80 ? " done" : "") + '" onclick="go(\'lecture/' + l.id + '/learn\')"><h2>' + (p >= 80 ? IC.check + " " : "") + "Lecture " + (i + 1) + "</h2>" +
 '<div class="lec">' + l.title + '</div><div class="bar"><div style="width:' + p + '%"></div></div>' +
-'<div class="pct">' + l.quiz.length + " أسئلة · " + l.recall.length + " تسميع · " + p + "%</div></button>";
+'<div class="pct"><span dir="ltr">' + (l.nSlides ? l.nSlides + " slides · " : "") + l.quiz.length + " quiz Qs · " + l.recall.length + " recall Qs · " + p + "%</span></div></button>";
 });
 app.innerHTML = h;
 }
@@ -305,12 +330,26 @@ function vLecture(id, tab) {
 var L = findLec(id); if (!L) return go("subjects");
 var subj = SUBS.filter(function (s) { return s.lectures.some(function (l) { return l.id === id; }); })[0];
 setHdr(L.title, subj.name, "go('subject/" + subj.id + "')");
-var tabs = [["learn", "شرح"], ["notes", "ملخص"], ["doctor", "الدكتور"], ["recall", "تسميع"], ["prog", "تقدّمي"]];
+var tabs = [["learn", "Learn"], ["notes", "Notes"], ["doctor", "Doctor"], ["recall", "Recall"], ["prog", "Progress"]];
 var h = '<div class="tabs">' + tabs.map(function (t) { return '<button class="' + (tab === t[0] ? "on" : "") + '" onclick="go(\'lecture/' + id + "/" + t[0] + '\')">' + t[1] + "</button>"; }).join("") + "</div>";
 if (tab === "learn") {
+if (L.slides && L.slides.length) {
+L.slides.forEach(function (sl) {
+var body = (sl.en || []).map(function (p, pi) {
+var ar = (sl.ar || [])[pi];
+return '<p class="enp">' + p + "</p>" + (ar ? '<div class="arbox"><span class="artag">ع</span>' + ar + "</div>" : "");
+}).join("");
+h += '<div class="card sl">' +
+'<div class="slh"><button class="ensw" onclick="toggleAr(this)" aria-label="Arabic translation"><span>EN</span><i></i></button><h3>' + sl.t + '</h3></div>' +
+(sl.note ? '<div class="slnote">' + sl.note + '</div>' : "") + body +
+((sl.chips && sl.chips.length) ? '<div class="chips">' + sl.chips.map(function (c) { return '<span class="chip">' + c + "</span>"; }).join("") + "</div>" : "") +
+'<div class="slfoot">Slide ' + sl.n + '</div></div>';
+});
+} else {
 L.sections.forEach(function (sec, i) {
 h += '<div class="card"><h3>' + sec.t_ar + '</h3>' + sec.blocks.map(function (b) { return '<div style="font-size:14.5px;line-height:1.8">' + b.ar + "</div>"; }).join("") + "</div>";
 });
+}
 h += '<button class="btn" onclick="markRead(\'' + id + '\')">علّمي إنك خلصتي الشرح ✓</button>';
 } else if (tab === "notes") {
 h += '<div class="card"><h3>ملخص سريع</h3>' + L.recall.map(function (r) { return '<div class="sess"><div class="dot"></div><div class="si">' + r.q + "</div></div>"; }).join("") + "</div>";
@@ -340,6 +379,11 @@ h += '<div class="card center"><div class="stat" style="background:none"><b styl
 '<div class="bar" style="margin-top:10px"><div style="width:' + p + '%"></div></div></div>';
 }
 app.innerHTML = h;
+}
+function toggleAr(btn) {
+var c = btn.closest(".card");
+var on = c.classList.toggle("aron");
+btn.querySelector("span").textContent = on ? "ع" : "EN";
 }
 function markRead(id) { S.prog[id] = S.prog[id] || {}; S.prog[id].read = true; act(today()).s = (act(today()).s || 0) + 1; save(); go("lecture/" + id + "/notes"); }
 function answer(id, qi, oi) {
@@ -741,4 +785,4 @@ else if (!/[?&]demo=1/.test(location.search) && !/[?&]notour=1/.test(location.se
 </script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
 </body>
-  </html>
+</html>
