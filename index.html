@@ -8,9 +8,6 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="مذاكرتي">
-
-
-
 <style>
 :root{
  --bg:#eef0fb; --card:#fff; --ink:#1e1b4b; --muted:#6b7280;
@@ -116,50 +113,34 @@ header p{margin:4px 0 0;opacity:.85;font-size:13px}
 <script>
 /* =========================================================================
    content.js - كل المحتوى بتاع التطبيق هنا وبس.
-   عشان تحط مواد الدرايف الحقيقية: املأ subjects وكل مادة فيها lectures،
-   وكل محاضرة فيها sections / quiz / recall زي الشكل اللي تحت بالظبط.
-   مفيش أي حاجة تانية في التطبيق محتاجة تتغير.
+   المواد والمحاضرات دي متاخدة من فولدر "Semester 8" على درايف
+   (Medical information / NM / Pathology). نص المحاضرات لسه مؤقت:
+   أول ما المحتوى الحقيقي يتقرا من ملفات البوربوينت، بيتحط مكان
+   السطور المؤقتة في كل محاضرة، ومفيش حاجة تانية في التطبيق بتتغير.
    ========================================================================= */
-window.APP = { name: "مذاكرتي", sub: "خطة مذاكرة وامتحانات", version: "0.1" };
+window.APP = { name: "مذاكرتي", sub: "خطة مذاكرة وامتحانات", version: "0.2" };
 
-/* الشكل اللي التطبيق بيقراه:
-   subjects: [{ id, name, short, icon, lectures: [{
-       id, title, slides, minutes,
-       sections: [{ t_ar, blocks:[{ar}] }],
-       quiz:     [{ q, o:[..], a, w }],
-       recall:   [{ q, a }]
-   }]}]
-*/
 window.CONTENT = (function () {
-  // ---- TEMP: مواد مؤقتة لحد ما فولدر الدرايف يوصل ----
-  var seed = [
-    { id: "s1", name: "مادة 1", short: "م1", icon: "🧬", titles: ["مقدمة المادة", "الوحدة الأولى", "الوحدة الثانية", "مراجعة عامة"] },
-    { id: "s2", name: "مادة 2", short: "م2", icon: "🔬", titles: ["مقدمة المادة", "الوحدة الأولى", "الوحدة الثانية", "مراجعة عامة"] },
-    { id: "s3", name: "مادة 3", short: "م3", icon: "🩻", titles: ["مقدمة المادة", "الوحدة الأولى", "الوحدة الثانية"] },
-    { id: "s4", name: "مادة 4", short: "م4", icon: "📷", titles: ["مقدمة المادة", "الوحدة الأولى", "الوحدة الثانية"] }
-  ];
-  function mk(s, i) {
-    var n = i + 1, lid = s.id + "l" + n;
+  function lecture(sid, n, title) {
+    var lid = sid + n;
     return {
-      id: lid, title: s.titles[i], slides: 18, minutes: 45,
+      id: lid, title: title, slides: 0, minutes: 45,
       sections: [
-        { t_ar: "الفكرة الأساسية", blocks: [{ ar: "<p>محتوى مؤقت لمحاضرة " + n + " من " + s.name + ". أول ما فولدر الدرايف يوصل، النص الحقيقي بيتحط مكان السطور دي بالظبط، وكل حاجة تانية في التطبيق بتفضل زي ما هي.</p>" }] },
-        { t_ar: "نقاط مهمة", blocks: [{ ar: "<ul><li>النقطة الأولى في المحاضرة.</li><li>النقطة التانية اللي بتتسأل في الامتحان.</li><li>النقطة التالتة للمراجعة السريعة.</li></ul>" }] }
+        { t_ar: "المحتوى لسه مؤقت", blocks: [{ ar: "<p>محاضرة \"" + title + "\" — الملف موجود في فولدر Semester 8، والنص لسه ما اتحولش. أول ما يتحول بيتحط هنا.</p>" }] }
       ],
       quiz: [
-        { q: "سؤال تجريبي رقم ١ عن محتوى المحاضرة " + n + "؟", o: ["الإجابة الصح", "إجابة قريبة", "إجابة غلط"], a: 0, w: "ده شرح مختصر للإجابة الصح." },
-        { q: "سؤال تجريبي رقم ٢ عن محتوى المحاضرة " + n + "؟", o: ["اختيار أ", "الإجابة الصح", "اختيار ج"], a: 1, w: "ده شرح مختصر للإجابة الصح." },
-        { q: "سؤال تجريبي رقم ٣ عن محتوى المحاضرة " + n + "؟", o: ["اختيار أ", "اختيار ب", "الإجابة الصح"], a: 2, w: "ده شرح مختصر للإجابة الصح." }
+        { q: "سؤال تجريبي (المحتوى الحقيقي لسه ما وصلش).", o: ["اختيار أ", "اختيار ب", "اختيار ج"], a: 0, w: "ده سؤال مؤقت لحد ما أسئلة المحاضرة الحقيقية تتحط." },
+        { q: "سؤال تجريبي تاني.", o: ["اختيار أ", "اختيار ب", "اختيار ج"], a: 1, w: "ده سؤال مؤقت لحد ما أسئلة المحاضرة الحقيقية تتحط." }
       ],
       recall: [
-        { q: "اشرح أهم فكرة في المحاضرة " + n + ".", a: "الإجابة النموذجية بتتحط هنا مع المحتوى الحقيقي." },
-        { q: "اذكر نقطتين من المحاضرة " + n + ".", a: "الإجابة النموذجية بتتحط هنا مع المحتوى الحقيقي." }
+        { q: "اشرح أهم فكرة في \"" + title + "\".", a: "الإجابة النموذجية بتتحط مع المحتوى الحقيقي." }
       ]
     };
   }
+  var seed = [["mi", "Medical information", "MI", "🖥️", ["LEC 1 — Introduction", "LEC 2 — Digital Radiography", "LEC 3 — PACS", "LEC 4-1 — MRI", "LEC 5 — MRI", "LEC 7-2 — CT Lecture", "LEC 8-1 — Ultrasound", "LEC 8-2 — Ultrasound", "LEC 9 — NM Lecture", "Assignment — Radiation Protection in PACS"]], ["nm", "NM", "NM", "⚛️", ["Basics in Radiation Physics", "Atoms and Molecules 2", "Radiation Physics 3", "Interaction of X and Gamma Rays with Matter 5", "Penetrating Power of Radiation 6", "Nuclear Stability", "Characteristics of Radionuclides", "Gamma Camera Fundamentals", "NM Technique"]], ["path", "Pathology", "P", "🔬", ["Common Disorders of the Male Reproductive System", "CNS", "Disorders of the Female Reproductive System", "Musculoskeletal System", "Urinary Tract", "Renal", "Gastrointestinal Pathology 1", "Gastrointestinal Pathology 2"]]];
   return {
     subjects: seed.map(function (s) {
-      return { id: s.id, name: s.name, short: s.short, icon: s.icon, lectures: s.titles.map(function (t, i) { return mk(s, i); }) };
+      return { id: s[0], name: s[1], short: s[2], icon: s[3], lectures: s[4].map(function (t, i) { return lecture(s[0], i + 1, t); }) };
     })
   };
 })();
@@ -198,7 +179,7 @@ function parse(s) { var a = s.split("-").map(Number); return new Date(a[0], a[1]
 function addDays(s, n) { var d = parse(s); d.setDate(d.getDate() + n); return iso(d); }
 function diffDays(a, b) { return Math.round((parse(b) - parse(a)) / 86400000); }
 function fmt(d) { return pad2(parse(d).getDate()) + "/" + pad2(parse(d).getMonth() + 1); }
-function bdi(x) { return "<bdi>" + x + "</bdi>"; }
+function bdi(x) { return '<bdi dir="ltr">' + x + "</bdi>"; }
 function satOf(d) { var wd = parse(d).getDay(); return addDays(d, -((wd + 1) % 7)); }
 function dayName(s) { return DAYS.filter(function (x) { return x[0] === parse(s).getDay(); })[0][1]; }
 function isAvail(s) { return S.settings.days.indexOf(parse(s).getDay()) >= 0; }
@@ -314,7 +295,7 @@ function setDock(active) {
 /* ---------- view: subjects ---------- */
 function vSubjects() {
   setHdr(window.APP.name, "اختاري المادة وابدئي من حيث وقفتي");
-  var h = '<div class="card"><div class="ring"><div style="flex:1"><h3 style="margin:0">تقدّمك الكلي</h3><div class="small">خلصت ' + overallProg() + '% من كل المواد</div><div class="bar" style="margin-top:8px"><div style="width:' + overallProg() + '%"></div></div></div>' +
+  var h = '<div class="card"><div class="ring"><div style="flex:1"><h3 style="margin:0">تقدّمك الكلي</h3><div class="small">خلصت ' + bdi(overallProg() + '%') + ' من كل المواد</div><div class="bar" style="margin-top:8px"><div style="width:' + overallProg() + '%"></div></div></div>' +
     '<div class="stat" style="flex:0 0 92px"><b>' + planStats(S.plan).done + '</b><span>جلسة خلصت</span></div></div></div>';
   SUBS.forEach(function (s) {
     var p = subjProg(s.id), done = s.lectures.filter(function (l) { return lecProg(l.id) >= 80; }).length;
@@ -322,7 +303,7 @@ function vSubjects() {
       '<div class="lec">' + s.lectures.length + ' محاضرات · خلصت ' + done + '</div>' +
       '<div class="bar"><div style="width:' + p + '%"></div></div><div class="pct">' + p + '%</div></button>';
   });
-  h += '<div class="note" style="margin-top:14px">المحتوى اللي جوه المواد مؤقت لحد ما فولدر الدرايف يوصل. الشكل والتابات والجداول كلها شغالة على المحتوى الحقيقي زي ما هي.</div>';
+  h += '<div class="note" style="margin-top:14px">المواد دي متاخدة من فولدر Semester 8 على الدرايف. نص المحاضرات لسه مؤقت لحد ما ملفات البوربوينت تتحول، وكل حاجة تانية شغالة.</div>';
   app.innerHTML = h;
 }
 
@@ -678,13 +659,16 @@ function seedDemo() {
   Object.keys(S.plan).sort().forEach(function (d) { if (d < today()) S.plan[d].forEach(function (x) { x.done = true; doneCount++; }); });
   var d0 = addDays(today(), -3);
   for (var i = 0; i < 4; i++) S.act[addDays(today(), -i)] = { q: 12, c: 9, s: 3 };
-  S.prog["s1l1"] = { read: true, quizBest: 100, quizAtt: 1, recall: { 0: true, 1: true } };
-  S.prog["s1l2"] = { read: true, quizBest: 66, quizAtt: 1, recall: { 0: true } };
-  S.prog["s2l1"] = { read: true, quizBest: 100, quizAtt: 2, recall: { 0: true, 1: true } };
-  S.prog["s3l1"] = { read: true, quizBest: 33, quizAtt: 1, recall: {} };
-  var e1 = { id: "e1", sub: "s1", date: addDays(today(), 11), time: "09:00", built: true };
+  var SUB = window.CONTENT.subjects;
+  function lid(si, li) { return SUB[si] && SUB[si].lectures[li] ? SUB[si].lectures[li].id : null; }
+  var p1 = lid(0, 0), p2 = lid(0, 1), p3 = lid(1, 0), p4 = lid(2, 0);
+  if (p1) S.prog[p1] = { read: true, quizBest: 100, quizAtt: 1, recall: { 0: true, 1: true } };
+  if (p2) S.prog[p2] = { read: true, quizBest: 66, quizAtt: 1, recall: { 0: true } };
+  if (p3) S.prog[p3] = { read: true, quizBest: 100, quizAtt: 2, recall: { 0: true, 1: true } };
+  if (p4) S.prog[p4] = { read: true, quizBest: 33, quizAtt: 1, recall: {} };
+  var e1 = { id: "e1", sub: SUB[0].id, date: addDays(today(), 11), time: "09:00", built: true };
   e1.plan = buildExamPlan(e1);
-  var e2 = { id: "e2", sub: "s2", date: addDays(today(), 19), time: "11:30", built: true };
+  var e2 = { id: "e2", sub: SUB[1].id, date: addDays(today(), 19), time: "11:30", built: true };
   e2.plan = buildExamPlan(e2);
   S.exams = [e1, e2];
   var em = 0;
@@ -700,6 +684,6 @@ render();
 /* debug */
 
 </script>
-
+<script>if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
 </body>
 </html>
