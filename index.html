@@ -103,6 +103,20 @@ header p{margin:4px 0 0;opacity:.85;font-size:13px}
 
 .del{background:#fee2e2;color:var(--bad);border:0;border-radius:8px;padding:7px 10px;font-size:11.5px;font-weight:800;font-family:inherit}
 
+/* ---------- الجولة التعريفية ---------- */
+.tourwrap{position:fixed;inset:0;z-index:300;background:rgba(17,12,45,.62);display:flex;align-items:flex-end;justify-content:center;padding:16px 14px calc(102px + env(safe-area-inset-bottom));touch-action:manipulation}
+.tourcard{background:#fff;border-radius:22px;padding:20px 18px 18px;width:min(430px,100%);box-shadow:0 18px 50px rgba(20,10,60,.35);text-align:right;animation:tin .25s ease}
+@keyframes tin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.tourcard h3{margin:0 0 8px;font-size:19px;color:var(--purple)}
+.tourcard p{margin:0;font-size:14.5px;line-height:1.85;color:#374151}
+.tourtap{margin-top:15px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tourdots{display:flex;gap:6px;direction:ltr}
+.tourdots i{width:7px;height:7px;border-radius:50%;background:#d6d3f0;display:block;transition:all .2s}
+.tourdots i.on{background:var(--purple);width:20px;border-radius:4px}
+.tourhint{font-size:12.5px;color:var(--muted);font-weight:700}
+.tourskip{position:fixed;top:calc(12px + env(safe-area-inset-top));left:12px;z-index:301;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.6);color:#fff;border-radius:99px;padding:7px 14px;font-size:12.5px;font-weight:800;font-family:inherit}
+.tourbadge{display:inline-flex;align-items:center;background:#eef2ff;color:#4338ca;border-radius:99px;padding:4px 11px;font-size:12px;font-weight:800;margin-bottom:10px}
+
 </style>
 </head>
 <body>
@@ -622,6 +636,7 @@ function vProgress() {
     });
     h += "</div>";
   }
+  h += '<button class="btn ghost mini" onclick="tourStart(true)" style="margin-top:4px">شوفي الجولة التعريفية تاني</button>';
   app.innerHTML = h;
 }
 
@@ -650,6 +665,75 @@ window.hoursStep = hoursStep; window.toggleDay = toggleDay; window.applyBuild = 
 window.openEdit = openEdit; window.editSet = editSet; window.editDel = editDel; window.editAdd = editAdd;
 window.editSave = editSave; window.closeEdit = closeEdit; window.answer = answer; window.recallDone = recallDone;
 window.markRead = markRead; window.toggleExam = toggleExam; window.rebuildExam = rebuildExam;
+
+
+/* ---------- الجولة التعريفية: تفتح أول مرة بس، والتقدّم بالضغط في أي مكان ---------- */
+var TOUR_KEY = "mystudy_tour_v1";
+var TOUR_STEPS = [
+  { r: "subjects", n: "١ / ٨", t: "أهلاً بيكي",
+    b: "التطبيق ده بيجمع موادك ومحاضراتك، ويبني لك جدول مذاكرة على قد الساعات اللي عندك، ويجهّز لك خطة لكل امتحان. الجولة دي بتشرح كل حاجة في نص دقيقة." },
+  { r: "subjects", n: "٢ / ٨", t: "تاب المواد",
+    b: "أول تاب هو المواد. كل مادة مكتوب تحتها عدد المحاضرات ونسبة اللي خلصتيه. دوسي على أي مادة تفتحي محاضراتها." },
+  { r: "__SUBJECT__", n: "٣ / ٨", t: "المادة ومحاضراتها",
+    b: "جوّه المادة بتلاقي كل المحاضرات بالترتيب، وتحت كل محاضرة نسبة إنجازك فيها. دوسي على المحاضرة اللي عايزة تذاكريها." },
+  { r: "__LECTURE__", n: "٤ / ٨", t: "صفحة المحاضرة",
+    b: "المحاضرة فيها تابين: المحتوى عشان تقرأي، والأسئلة والتسميع عشان تتأكدي إنك فهمتي. أول ما تخلصي القراءة علّمي عليها من فوق." },
+  { r: "schedule", n: "٥ / ٨", t: "تاب الجدول",
+    b: "هنا بيتعمل جدول المذاكرة. قولّي عندك كام ساعة في اليوم وأنا أوزّع المحاضرات على الأيام." },
+  { r: "schedule/build", n: "٦ / ٨", t: "بناء الجدول بالساعات",
+    b: "اختاري عدد الساعات وحددي الأيام، وبعدين اعتمدي. الجدول بعدها تعدّليه زي ما تحبي — تغيّري محاضرة أو تمسحي يوم كامل." },
+  { r: "exams", n: "٧ / ٨", t: "تاب الامتحانات",
+    b: "ضيفي كل امتحان بتاريخه، وأنا أعملك خطة مذاكرة لحد يوم الامتحان، متوزّعة على محاضرات المادة." },
+  { r: "progress", n: "٨ / ٨", t: "تاب تقدّمي",
+    b: "هنا كل أرقامك في مكان واحد: نسبة الخلاص، عدد الجلسات، والسلسلة بتاعتك. وكل حاجة بتتحفظ على جهازك لوحدك." }
+];
+var tourIdx = 0, tourEl = null;
+
+function tourSteps() {
+  var subs = window.CONTENT.subjects;
+  var first = subs[0] || { id: "", lectures: [] };
+  var lec = first.lectures[0] || { id: "" };
+  return TOUR_STEPS.map(function (s) {
+    var r = s.r;
+    if (r === "__SUBJECT__") r = "subject/" + first.id;
+    if (r === "__LECTURE__") r = "lecture/" + lec.id + "/learn";
+    return { r: r, n: s.n, t: s.t, b: s.b };
+  });
+}
+function tourStart(force) {
+  if (!force && localStorage.getItem(TOUR_KEY)) return;
+  tourIdx = 0;
+  document.body.style.overflow = "hidden";
+  tourDraw();
+}
+function tourDraw() {
+  var steps = tourSteps(), s = steps[tourIdx];
+  if (!tourEl) {
+    tourEl = document.createElement("div");
+    tourEl.className = "tourwrap";
+    tourEl.setAttribute("role", "dialog");
+    tourEl.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); tourNext(); });
+    document.body.appendChild(tourEl);
+  }
+  if (s.r) go(s.r);
+  var dots = steps.map(function (_, i) { return '<i class="' + (i === tourIdx ? "on" : "") + '"></i>'; }).join("");
+  tourEl.innerHTML = '<button class="tourskip" onclick="tourEnd(event)">تخطي</button>' +
+    '<div class="tourcard"><span class="tourbadge">' + s.n + '</span>' +
+    '<h3>' + s.t + '</h3><p>' + s.b + '</p>' +
+    '<div class="tourtap"><span class="tourhint">اضغطي في أي مكان</span><span class="tourdots">' + dots + '</span></div></div>';
+}
+function tourNext() {
+  var steps = tourSteps();
+  if (tourIdx < steps.length - 1) { tourIdx++; tourDraw(); } else { tourEnd(); }
+}
+function tourEnd(e) {
+  if (e) { e.preventDefault(); e.stopPropagation(); }
+  localStorage.setItem(TOUR_KEY, "1");
+  if (tourEl) { tourEl.remove(); tourEl = null; }
+  document.body.style.overflow = "";
+  go("subjects");
+}
+window.tourStart = tourStart; window.tourNext = tourNext; window.tourEnd = tourEnd;
 
 /* ---------- demo seed (للعرض بس: ?demo=1) ---------- */
 function seedDemo() {
@@ -680,6 +764,12 @@ if (/[?&]demo=1/.test(location.search)) seedDemo();
 window.addEventListener("hashchange", render);
 document.title = window.APP.name;
 render();
+if (/[?&]tour=1/.test(location.search)) {
+  tourStart(true);
+  var _m = /[?&]step=(\d+)/.exec(location.search);
+  if (_m) { tourIdx = Math.min(parseInt(_m[1], 10), tourSteps().length - 1); tourDraw(); }
+}
+else if (!/[?&]demo=1/.test(location.search)) tourStart(false);
 })();
 /* debug */
 
