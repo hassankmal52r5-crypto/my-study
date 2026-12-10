@@ -140,6 +140,14 @@ header p{margin:4px 0 0;opacity:.85;font-size:13px}
 .chips{direction:ltr;justify-content:flex-start}
 .slfoot{text-align:left}
 
+.slimg{margin:10px 0 6px}
+.slimg img{width:100%;display:block;border-radius:10px;border:1px solid #e6e2f5;background:#f7f5ff;cursor:zoom-in}
+.slcap{display:flex;align-items:center;justify-content:space-between;margin-top:6px;font-size:11px;color:#8a8a99;direction:ltr}
+.zbtn{border:1px solid #d9d2f7;background:#fff;color:#5b3fd0;border-radius:999px;padding:4px 12px;font-family:inherit;font-size:11.5px;font-weight:800}
+.zoomwrap{position:fixed;inset:0;background:rgba(16,12,40,.94);z-index:9999;display:flex;align-items:center;justify-content:center;padding:14px}
+.zoomwrap img{max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.zoomx{position:absolute;top:14px;left:14px;width:38px;height:38px;border-radius:50%;border:0;background:#fff;color:#3a2a80;font-size:18px;font-weight:800}
+
 </style>
 </head>
 <body>
@@ -149,6 +157,7 @@ header p{margin:4px 0 0;opacity:.85;font-size:13px}
 <div id="sheet" class="sheet"></div>
 <script src="content.js"></script>
 <script src="content-b.js"></script>
+<script src="slideimg-1.js"><script src="slideimg-2.js"><script src="slideimg-3.js"><script src="slideimg-4.js"><script src="slideimg-5.js"><script src="slideimg-6.js"><script src="slideimg-7.js"></script>
 <script>
 /* مذاكرتي - shell + study plan + exam planner */
 (function () {
@@ -307,7 +316,7 @@ h += '<button class="card subj" onclick="go(\'subject/' + s.id + '\')"><h2><span
 '<div class="lec">' + s.lectures.length + ' محاضرات · خلصت ' + done + '</div>' +
 '<div class="bar"><div style="width:' + p + '%"></div></div><div class="pct">' + p + '%</div></button>';
 });
-h += '<div class="note" style="margin-top:14px">المواد دي متاخدة من فولدر Semester 8 على الدرايف. نص المحاضرات لسه مؤقت لحد ما ملفات البوربوينت تتحول، وكل حاجة تانية شغالة.</div>';
+
 app.innerHTML = h;
 }
 
@@ -337,13 +346,17 @@ if (L.slides && L.slides.length) {
 L.slides.forEach(function (sl) {
 var body = (sl.en || []).map(function (p, pi) {
 var ar = (sl.ar || [])[pi];
-return '<p class="enp">' + p + "</p>" + (ar ? '<div class="arbox"><span class="artag">ع</span>' + ar + "</div>" : "");
+return '<p class="enp">' + boldTerms(p, sl.chips) + "</p>" + (ar ? '<div class="arbox"><span class="artag">ع</span>' + ar + "</div>" : "");
 }).join("");
+var src = sl.img || (window.SLIDEIMG && window.SLIDEIMG[L.id + ":" + sl.n]) || "";
+var img = src ? '<div class="slimg"><img src="' + src + '" alt="slide ' + sl.n + '" loading="lazy" onclick="zoomImg(this.src)">' +
+'<div class="slcap"><span>Slide ' + sl.n + '</span><button class="zbtn" onclick="zoomImg(this.getAttribute(\'data-src\'))" data-src="' + src + '">تكبير</button></div></div>'
+: '<div class="slfoot">Slide ' + sl.n + '</div>';
 h += '<div class="card sl">' +
 '<div class="slh"><button class="ensw" onclick="toggleAr(this)" aria-label="Arabic translation"><span>EN</span><i></i></button><h3>' + sl.t + '</h3></div>' +
-(sl.note ? '<div class="slnote">' + sl.note + '</div>' : "") + body +
+(sl.note ? '<div class="slnote">' + sl.note + '</div>' : "") + body + img +
 ((sl.chips && sl.chips.length) ? '<div class="chips">' + sl.chips.map(function (c) { return '<span class="chip">' + c + "</span>"; }).join("") + "</div>" : "") +
-'<div class="slfoot">Slide ' + sl.n + '</div></div>';
+'</div>';
 });
 } else {
 L.sections.forEach(function (sec, i) {
@@ -379,6 +392,26 @@ h += '<div class="card center"><div class="stat" style="background:none"><b styl
 '<div class="bar" style="margin-top:10px"><div style="width:' + p + '%"></div></div></div>';
 }
 app.innerHTML = h;
+}
+function boldTerms(p, chips) {
+var out = p;
+(chips || []).forEach(function (c) {
+if (!c || c.length < 2) return;
+var esc = c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+out = out.replace(new RegExp("(" + esc + ")", "gi"), "<b>$1</b>");
+});
+return out;
+}
+function zoomImg(src) {
+var d = document.getElementById("zoombox");
+if (!d) {
+d = document.createElement("div");
+d.id = "zoombox";
+d.className = "zoomwrap";
+d.onclick = function (e) { if (e.target === d || e.target.className === "zoomx") d.remove(); };
+document.body.appendChild(d);
+}
+d.innerHTML = '<button class="zoomx">✕</button><img src="' + src + '" alt="slide">';
 }
 function toggleAr(btn) {
 var c = btn.closest(".card");
@@ -673,7 +706,7 @@ window.go = go; window.setWeek = setWeek; window.toggleSess = toggleSess; window
 window.hoursStep = hoursStep; window.toggleDay = toggleDay; window.applyBuild = applyBuild;
 window.openEdit = openEdit; window.editSet = editSet; window.editDel = editDel; window.editAdd = editAdd;
 window.editSave = editSave; window.closeEdit = closeEdit; window.answer = answer; window.recallDone = recallDone;
-window.markRead = markRead; window.toggleExam = toggleExam; window.rebuildExam = rebuildExam; window.toggleAr = toggleAr;
+window.markRead = markRead; window.toggleExam = toggleExam; window.rebuildExam = rebuildExam; window.toggleAr = toggleAr; window.zoomImg = zoomImg;
 
 
 /* ---------- الجولة التعريفية: تفتح أول مرة بس، والتقدّم بالضغط في أي مكان ---------- */
