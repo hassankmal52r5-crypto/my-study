@@ -566,8 +566,8 @@ h += '<div class="card"><h3 style="margin-top:0">كام ساعة فاضية لل
 '<div style="margin-top:14px"><label style="font-size:12.5px;font-weight:800">أيام المذاكرة</label><div class="days">' +
 DAYS.map(function (d) { return '<button class="chip ' + (S.settings.days.indexOf(d[0]) >= 0 ? "on" : "") + '" onclick="toggleDay(' + d[0] + ')">' + d[1] + "</button>"; }).join("") +
 '</div></div>' +
-'<label class="field"><span style="font-size:12.5px;font-weight:800;display:block;margin-bottom:5px">نبدأ من</span><input type="date" value="' + S.settings.start + '" onchange="S.settings.start=this.value;save();render()"></label>' +
-'<button class="btn" onclick="bstep=2;render()">شوفي الجدول</button></div>';
+'<label class="field"><span style="font-size:12.5px;font-weight:800;display:block;margin-bottom:5px">نبدأ من</span><input type="date" value="' + S.settings.start + '" onchange="setStartDate(this.value)"></label>' +
+'<button class="btn" onclick="buildStep(2)">شوفي الجدول</button></div>';
 } else {
 var plan = buildPlan(S.settings.start), r = planRange(plan), total = 0;
 Object.keys(plan).forEach(function (d) { total += plan[d].length; });
@@ -581,7 +581,7 @@ h += '<div class="card"><h3 style="margin-top:0">الجدول اللي هيطل�
 '<div class="small" style="margin-top:6px">المحاضرات: ' + perSub + "</div>" +
 '<div class="small" style="margin-top:8px">كل يوم فيه ' + sessionsPerDay() + " محاضرات من مواد مختلفة بالتبادل، والجمعة مراجعة.</div>" +
 '<button class="btn" onclick="applyBuild()">اعتمدي الجدول</button>' +
-'<button class="btn ghost mini" onclick="bstep=1;render()">ارجعي للساعات</button></div>';
+'<button class="btn ghost mini" onclick="buildStep(1)">ارجعي للساعات</button></div>';
 }
 app.innerHTML = h;
 }
@@ -697,9 +697,9 @@ var sub = newExam.sub, d = newExam.date, t = newExam.time;
 var left = d ? diffDays(today(), d) : 0, lecs = BY[sub].lectures.length;
 app.innerHTML = '<div class="card"><h3 style="margin-top:0">بيانات الامتحان</h3>' +
 '<label class="field"><span style="font-size:12.5px;font-weight:800;display:block;margin-bottom:5px">المادة</span>' +
-'<select onchange="newExam.sub=this.value;render()">' + SUBS.map(function (s) { return '<option value="' + s.id + '"' + (s.id === sub ? " selected" : "") + ">" + s.name + "</option>"; }).join("") + "</select></label>" +
-'<div class="row2"><label class="field"><span style="font-size:12.5px;font-weight:800;display:block;margin-bottom:5px">تاريخ الامتحان</span><input type="date" value="' + d + '" onchange="newExam.date=this.value;render()"></label>' +
-'<label class="field"><span style="font-size:12.5px;font-weight:800;display:block;margin-bottom:5px">الساعة</span><input type="time" value="' + (t || "09:00") + '" onchange="newExam.time=this.value"></label></div>' +
+'<select onchange="examField(\'sub\',this.value)">' + SUBS.map(function (s) { return '<option value="' + s.id + '"' + (s.id === sub ? " selected" : "") + ">" + s.name + "</option>"; }).join("") + "</select></label>" +
+'<div class="row2"><label class="field"><span style="font-size:12.5px;font-weight:800;display:block;margin-bottom:5px">تاريخ الامتحان</span><input type="date" value="' + d + '" onchange="examField(\'date\',this.value)"></label>' +
+'<label class="field"><span style="font-size:12.5px;font-weight:800;display:block;margin-bottom:5px">الساعة</span><input type="time" value="' + (t || "09:00") + '" onchange="examField(\'time\',this.value)"></label></div>' +
 (d ? '<div class="ok-note">باقي ' + Math.max(0, left) + " يوم · " + lecs + " محاضرة · حوالي " + Math.ceil(lecs / sessionsPerDay()) + " يوم مذاكرة + مراجعة</div>" : "") +
 '<button class="btn" onclick="addExam()">اعملي جدول المادة دي</button></div>';
 }
@@ -784,6 +784,10 @@ window.hoursStep = hoursStep; window.toggleDay = toggleDay; window.applyBuild = 
 window.openEdit = openEdit; window.editSet = editSet; window.editDel = editDel; window.editAdd = editAdd;
 window.revealAns = revealAns; window.editSave = editSave; window.closeEdit = closeEdit; window.answer = answer; window.recallDone = recallDone;
 window.markRead = markRead; window.toggleExam = toggleExam; window.rebuildExam = rebuildExam; window.toggleAr = toggleAr; window.zoomImg = zoomImg;
+window.render = render; window.addExam = addExam;
+window.buildStep = function (n) { bstep = n; render(); };
+window.setStartDate = function (v) { S.settings.start = v; save(); render(); };
+window.examField = function (k, v) { newExam[k] = v; render(); };
 
 
 /* ---------- الجولة التعريفية: تفتح أول مرة بس، والتقدّم بالضغط في أي مكان ---------- */
