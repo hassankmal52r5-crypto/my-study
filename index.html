@@ -147,6 +147,20 @@ header p{margin:4px 0 0;opacity:.85;font-size:13px}
 .zoomwrap{position:fixed;inset:0;background:rgba(16,12,40,.94);z-index:9999;display:flex;align-items:center;justify-content:center;padding:14px}
 .zoomwrap img{max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
 .zoomx{position:absolute;top:14px;left:14px;width:38px;height:38px;border-radius:50%;border:0;background:#fff;color:#3a2a80;font-size:18px;font-weight:800}
+.encard{direction:ltr;text-align:left}
+.encard .arbox{direction:rtl;text-align:right}
+.npts{margin:8px 0 0;padding-inline-start:20px}
+.npts li{margin:0 0 9px;font-size:13.5px;line-height:1.7}
+.nref{display:inline-block;font-size:10.5px;font-weight:800;color:#5b3fd0;background:#efeaff;border-radius:6px;padding:1px 6px;margin-inline-end:7px;direction:ltr}
+.mustgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.must{background:#f7f5ff;border:1px solid #e6e0fb;border-radius:10px;padding:9px 10px}
+.must b{display:block;font-size:12.5px;margin-bottom:3px}
+.must span{font-size:12px;line-height:1.55;color:#3f3f52}
+.expl{margin-top:8px;font-size:12.5px;line-height:1.6;background:#eefaf1;border-inline-start:3px solid #22a06b;padding:8px 10px;border-radius:8px}
+.ansbox[hidden]{display:none}
+.ansbox .ans{margin-top:8px;font-size:13px;line-height:1.7;background:#f7f5ff;border-radius:8px;padding:9px 11px}
+.ansar{margin-top:6px;font-size:12.5px;line-height:1.8;color:#3f3f52}
+.aropt{font-size:12.5px;margin-top:3px}
 
 </style>
 </head>
@@ -157,7 +171,7 @@ header p{margin:4px 0 0;opacity:.85;font-size:13px}
 <div id="sheet" class="sheet"></div>
 <script src="content.js"></script>
 <script src="content-b.js"></script>
-<script src="slideimg-1.js"><script src="slideimg-2.js"><script src="slideimg-3.js"><script src="slideimg-4.js"><script src="slideimg-5.js"><script src="slideimg-6.js"><script src="slideimg-7.js"></script>
+<script src="fig-1.js"><script src="fig-2.js"></script>
 <script>
 /* مذاكرتي - shell + study plan + exam planner */
 (function () {
@@ -348,9 +362,9 @@ var body = (sl.en || []).map(function (p, pi) {
 var ar = (sl.ar || [])[pi];
 return '<p class="enp">' + boldTerms(p, sl.chips) + "</p>" + (ar ? '<div class="arbox"><span class="artag">ع</span>' + ar + "</div>" : "");
 }).join("");
-var src = sl.img || (window.SLIDEIMG && window.SLIDEIMG[L.id + ":" + sl.n]) || "";
+var src = (window.SLIDEFIG && window.SLIDEFIG[L.id + ":" + sl.n]) || "";
 var img = src ? '<div class="slimg"><img src="' + src + '" alt="slide ' + sl.n + '" loading="lazy" onclick="zoomImg(this.src)">' +
-'<div class="slcap"><span>Slide ' + sl.n + '</span><button class="zbtn" onclick="zoomImg(this.getAttribute(\'data-src\'))" data-src="' + src + '">تكبير</button></div></div>'
+'<div class="slcap"><span>Slide ' + sl.n + ' \u00b7 figure</span><button class="zbtn" onclick="zoomImg(this.getAttribute(\'data-src\'))" data-src="' + src + '">تكبير</button></div></div>'
 : '<div class="slfoot">Slide ' + sl.n + '</div>';
 h += '<div class="card sl">' +
 '<div class="slh"><button class="ensw" onclick="toggleAr(this)" aria-label="Arabic translation"><span>EN</span><i></i></button><h3>' + sl.t + '</h3></div>' +
@@ -365,8 +379,28 @@ h += '<div class="card"><h3>' + sec.t_ar + '</h3>' + sec.blocks.map(function (b)
 }
 h += '<button class="btn" onclick="markRead(\'' + id + '\')">علّمي إنك خلصتي الشرح ✓</button>';
 } else if (tab === "notes") {
+if (L.notes) {
+h += '<div class="card encard"><h3 style="margin-top:0">' + L.notes.title + '</h3><div class="small">One-page summary \u00b7 every point carries its slide</div>' +
+'<ol class="npts">' + L.notes.points.map(function (p) {
+return '<li><span class="nref">Slide ' + p.n + '</span>' + p.t + '</li>';
+}).join("") + '</ol></div>';
+h += '<div class="card encard"><h3 style="margin-top:0">Must know</h3><div class="mustgrid">' +
+L.notes.must.map(function (m) { return '<div class="must"><b>' + m.t + '</b><span>' + m.d + '</span></div>'; }).join("") + '</div></div>';
+} else {
 h += '<div class="card"><h3>ملخص سريع</h3>' + L.recall.map(function (r) { return '<div class="sess"><div class="dot"></div><div class="si">' + r.q + "</div></div>"; }).join("") + "</div>";
+}
 } else if (tab === "doctor") {
+if (L.quizLang === "en") {
+L.quiz.forEach(function (q, qi) {
+var p = S.prog[id] || {}, sel = p["q" + qi];
+var opts = q.o.map(function (o, oi) {
+var cls = sel === undefined ? "" : (oi === q.a ? " ok" : (oi === sel ? " bad" : ""));
+return '<button class="sess' + cls + '" style="width:100%;font-family:inherit" onclick="answer(\'' + id + "'," + qi + "," + oi + ')"><div class="si">' + o + "</div></button>";
+}).join("");
+var ex = sel !== undefined ? '<div class="expl">' + q.w + "</div>" : "";
+h += '<div class="card encard"><h3 style="margin-top:0;font-size:14.5px">' + (qi + 1) + ". " + q.q + "</h3>" + opts + ex + "</div>";
+});
+} else {
 h += '<div class="card"><h3>الدكتور · أسئلة</h3><div class="small">' + L.quiz.length + " أسئلة اختيار من متعدد.</div>";
 L.quiz.forEach(function (q, qi) {
 h += '<div style="margin:14px 0"><div style="font-weight:800;font-size:14px;line-height:1.6">' + (qi + 1) + ". " + q.q + "</div>" +
@@ -377,7 +411,18 @@ return '<button class="sess' + cls + '" style="width:100%;text-align:right;font-
 }).join("") + "</div>";
 });
 h += "</div>";
+}
 } else if (tab === "recall") {
+if (L.quizLang === "en") {
+L.recall.forEach(function (r, i) {
+var p = S.prog[id] || {}, done = (p.recall || {})[i];
+h += '<div class="card encard"><h3 style="margin-top:0;font-size:14.5px">' + (i + 1) + ". " + r.q + "</h3>" +
+'<button class="btn ghost mini" onclick="revealAns(this)">Show answer</button>' +
+'<div class="ansbox" hidden><div class="ans">' + r.a + "</div></div>" +
+'<div class="sess' + (done ? " done" : "") + '" style="margin-top:10px"><div class="si">' + (done ? "\u2713 said it out loud" : "Say the answer out loud first") + "</div>" +
+'<button class="chk" onclick="recallDone(\'' + id + "'," + i + ')">' + (done ? "\u2713" : "Done") + "</button></div></div>";
+});
+} else {
 h += '<div class="card"><h3>تسميع</h3>';
 L.recall.forEach(function (r, i) {
 var p = S.prog[id] || {}, done = (p.recall || {})[i];
@@ -385,6 +430,7 @@ h += '<div class="sess' + (done ? " done" : "") + '"><div class="si">' + r.q + "
 '<button class="chk" onclick="recallDone(\'' + id + "'," + i + ')">' + (done ? "✓" : "تم") + "</button></div>";
 });
 h += "</div>";
+}
 } else {
 var p = lecProg(id), pr = S.prog[id] || {};
 h += '<div class="card center"><div class="stat" style="background:none"><b style="font-size:44px">' + p + '%</b><span>تقدّم المحاضرة</span></div>' +
@@ -412,6 +458,12 @@ d.onclick = function (e) { if (e.target === d || e.target.className === "zoomx")
 document.body.appendChild(d);
 }
 d.innerHTML = '<button class="zoomx">✕</button><img src="' + src + '" alt="slide">';
+}
+function revealAns(btn) {
+var box = btn.parentNode.querySelector(".ansbox");
+if (!box) return;
+box.hidden = !box.hidden;
+btn.textContent = box.hidden ? "Show answer" : "Hide answer";
 }
 function toggleAr(btn) {
 var c = btn.closest(".card");
@@ -705,7 +757,7 @@ function render() { route(); window.scrollTo(0, 0); }
 window.go = go; window.setWeek = setWeek; window.toggleSess = toggleSess; window.delSess = delSess;
 window.hoursStep = hoursStep; window.toggleDay = toggleDay; window.applyBuild = applyBuild;
 window.openEdit = openEdit; window.editSet = editSet; window.editDel = editDel; window.editAdd = editAdd;
-window.editSave = editSave; window.closeEdit = closeEdit; window.answer = answer; window.recallDone = recallDone;
+window.revealAns = revealAns; window.editSave = editSave; window.closeEdit = closeEdit; window.answer = answer; window.recallDone = recallDone;
 window.markRead = markRead; window.toggleExam = toggleExam; window.rebuildExam = rebuildExam; window.toggleAr = toggleAr; window.zoomImg = zoomImg;
 
 
