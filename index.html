@@ -169,11 +169,11 @@ header p{margin:4px 0 0;opacity:.85;font-size:13px}
 <main id="app" class="wrap"></main>
 <nav id="dock" class="dockbg"></nav>
 <div id="sheet" class="sheet"></div>
-<script src="content.js?v=1796957084"></script>
-<script src="content-c.js?v=1796957084"></script>
-<script src="content-d.js?v=1796957084"></script>
-<script src="content-b.js?v=1796957084"></script>
-<script src="fig-1.js?v=1796957084"></script><script src="fig-10.js?v=1796957084"></script><script src="fig-11.js?v=1796957084"></script><script src="fig-12.js?v=1796957084"></script><script src="fig-13.js?v=1796957084"></script><script src="fig-14.js?v=1796957084"></script><script src="fig-15.js?v=1796957084"></script><script src="fig-16.js?v=1796957084"></script><script src="fig-17.js?v=1796957084"></script><script src="fig-18.js?v=1796957084"></script><script src="fig-19.js?v=1796957084"></script><script src="fig-2.js?v=1796957084"></script><script src="fig-3.js?v=1796957084"></script><script src="fig-4.js?v=1796957084"></script><script src="fig-5.js?v=1796957084"></script><script src="fig-6.js?v=1796957084"></script><script src="fig-7.js?v=1796957084"></script><script src="fig-8.js?v=1796957084"></script><script src="fig-9.js?v=1796957084"></script></script>
+<script src="content.js?v=1796957686"></script>
+<script src="content-c.js?v=1796957686"></script>
+<script src="content-d.js?v=1796957686"></script>
+<script src="content-b.js?v=1796957686"></script>
+<script src="fig-1.js?v=1796957686"></script><script src="fig-10.js?v=1796957686"></script><script src="fig-11.js?v=1796957686"></script><script src="fig-12.js?v=1796957686"></script><script src="fig-13.js?v=1796957686"></script><script src="fig-14.js?v=1796957686"></script><script src="fig-15.js?v=1796957686"></script><script src="fig-16.js?v=1796957686"></script><script src="fig-17.js?v=1796957686"></script><script src="fig-18.js?v=1796957686"></script><script src="fig-19.js?v=1796957686"></script><script src="fig-2.js?v=1796957686"></script><script src="fig-3.js?v=1796957686"></script><script src="fig-4.js?v=1796957686"></script><script src="fig-5.js?v=1796957686"></script><script src="fig-6.js?v=1796957686"></script><script src="fig-7.js?v=1796957686"></script><script src="fig-8.js?v=1796957686"></script><script src="fig-9.js?v=1796957686"></script></script>
 <script>
 /* مذاكرتي - shell + study plan + exam planner */
 (function () {
@@ -369,8 +369,8 @@ var body = (sl.en || []).map(function (p, pi) {
 var ar = (sl.ar || [])[pi];
 return '<p class="enp">' + boldTerms(p, sl.chips) + "</p>" + (ar ? '<div class="arbox"><span class="artag">ع</span>' + ar + "</div>" : "");
 }).join("");
-var _k = window.SLIDEFIGK && window.SLIDEFIGK[L.id + ":" + sl.n];
-var src = (_k !== undefined && window.SLIDEFIGI && window.SLIDEFIGI[_k]) || "";
+var _h = window.SLIDEFIGK && (window.SLIDEFIGK[L.id + ":" + sl.n] || window.SLIDEFIGK[L.id.replace(/^path/, "p") + ":" + sl.n]);
+var src = (_h && window.SLIDEFIGI && window.SLIDEFIGI[_h]) || "";
 var img = src ? '<div class="slimg"><img src="' + src + '" alt="slide ' + sl.n + '" loading="lazy" onclick="zoomImg(this.src)">' +
 '<div class="slcap"><span>Slide ' + sl.n + ' \u00b7 figure</span><button class="zbtn" onclick="zoomImg(this.getAttribute(\'data-src\'))" data-src="' + src + '">تكبير</button></div></div>'
 : '<div class="slfoot">Slide ' + sl.n + '</div>';
