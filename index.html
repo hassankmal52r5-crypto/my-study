@@ -169,15 +169,22 @@ header p{margin:4px 0 0;opacity:.85;font-size:13px}
 <main id="app" class="wrap"></main>
 <nav id="dock" class="dockbg"></nav>
 <div id="sheet" class="sheet"></div>
-<script src="content.js?v=1796956696"></script>
-<script src="content-b.js?v=1796956696"></script>
-<script src="fig-1.js?v=1796956696"></script><script src="fig-2.js?v=1796956696"></script></script>
+<script src="content.js?v=1796956924"></script>
+<script src="content-c.js?v=1796956924"></script>
+<script src="content-d.js?v=1796956924"></script>
+<script src="content-b.js?v=1796956924"></script>
+<script src="fig-1.js?v=1796956924"></script><script src="fig-2.js?v=1796956924"></script></script>
 <script>
 /* مذاكرتي - shell + study plan + exam planner */
 (function () {
 "use strict";
 var C = window.CONTENT, SUBS = C.subjects, BY = {};
-if (window.CONTENT_B) { var CB = window.CONTENT_B.lectures || {}; SUBS.forEach(function (s) { s.lectures.forEach(function (l) { var b = CB[l.id]; if (b) { for (var k in b) { if (l[k] === undefined) l[k] = b[k]; } } }); }); }
+(function () {
+var parts = [];
+Object.keys(window).forEach(function (k) { if (k.indexOf("CONTENT_") === 0 && window[k] && window[k].lectures) parts.push(window[k].lectures); });
+if (!parts.length) return;
+SUBS.forEach(function (s) { s.lectures.forEach(function (l) { parts.forEach(function (P) { var b = P[l.id]; if (b) { for (var k in b) { if (l[k] === undefined) l[k] = b[k]; } } }); }); });
+})();
 SUBS.forEach(function (s) { BY[s.id] = s; });
 var KEY = "mystudy_v1";
 var DAYS = [[6, "السبت"], [0, "الأحد"], [1, "الاتنين"], [2, "التلات"], [3, "الأربع"], [4, "الخميس"], [5, "الجمعة"]];
