@@ -785,7 +785,7 @@ window.openEdit = openEdit; window.editSet = editSet; window.editDel = editDel; 
 window.revealAns = revealAns; window.editSave = editSave; window.closeEdit = closeEdit; window.answer = answer; window.recallDone = recallDone;
 window.markRead = markRead; window.toggleExam = toggleExam; window.rebuildExam = rebuildExam; window.toggleAr = toggleAr; window.zoomImg = zoomImg;
 window.render = render; window.addExam = addExam;
-window.buildStep = function (n) { bstep = n; render(); };
+window.buildStep = function (n) { go('schedule/build' + (n === 2 ? '/2' : '')); };
 window.setStartDate = function (v) { S.settings.start = v; save(); render(); };
 window.examField = function (k, v) { newExam[k] = v; render(); };
 
