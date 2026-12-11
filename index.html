@@ -169,15 +169,17 @@ header p{margin:4px 0 0;opacity:.85;font-size:13px}
 <main id="app" class="wrap"></main>
 <nav id="dock" class="dockbg"></nav>
 <div id="sheet" class="sheet"></div>
-<script src="content.js?v=1796961250"></script>
-<script src="content-c.js?v=1796961250"></script>
-<script src="content-d.js?v=1796961250"></script>
-<script src="content-b.js?v=1796961250"></script>
-<script src="fig-1.js?v=1796961250"></script><script src="fig-10.js?v=1796961250"></script><script src="fig-11.js?v=1796961250"></script><script src="fig-12.js?v=1796961250"></script><script src="fig-13.js?v=1796961250"></script><script src="fig-14.js?v=1796961250"></script><script src="fig-15.js?v=1796961250"></script><script src="fig-16.js?v=1796961250"></script><script src="fig-17.js?v=1796961250"></script><script src="fig-2.js?v=1796961250"></script><script src="fig-3.js?v=1796961250"></script><script src="fig-4.js?v=1796961250"></script><script src="fig-5.js?v=1796961250"></script><script src="fig-6.js?v=1796961250"></script><script src="fig-7.js?v=1796961250"></script><script src="fig-8.js?v=1796961250"></script><script src="fig-9.js?v=1796961250"></script><script src="fig-90-nm4.js?v=1796961250"></script></script>
+<script src="content.js?v=1796966348"></script>
+<script src="content-c.js?v=1796966348"></script>
+<script src="content-d.js?v=1796966348"></script>
+<script src="content-b.js?v=1796966348"></script>
+<script src="fig-1.js?v=1796966348"></script><script src="fig-10.js?v=1796966348"></script><script src="fig-11.js?v=1796966348"></script><script src="fig-12.js?v=1796966348"></script><script src="fig-13.js?v=1796966348"></script><script src="fig-14.js?v=1796966348"></script><script src="fig-15.js?v=1796966348"></script><script src="fig-16.js?v=1796966348"></script><script src="fig-17.js?v=1796966348"></script><script src="fig-2.js?v=1796966348"></script><script src="fig-3.js?v=1796966348"></script><script src="fig-4.js?v=1796966348"></script><script src="fig-5.js?v=1796966348"></script><script src="fig-6.js?v=1796966348"></script><script src="fig-7.js?v=1796966348"></script><script src="fig-8.js?v=1796966348"></script><script src="fig-9.js?v=1796966348"></script><script src="fig-90-nm4.js?v=1796966348"></script><script src="fig-91-skip.js?v=1796966348"></script></script>
 <script>
-/* Notes are published only for lectures checked by hand. Others show a review notice.
-Add a lecture id here once its Notes have been read page by page and approved. */
-var REVIEWED_NOTES = {};
+/* A lecture is published only after it has been read page by page by hand.
+Add its id to REVIEWED_LECTURES once the whole lecture (Learn cards + Notes) is checked and approved. */
+var REVIEWED_LECTURES = {"nm1":1,"nm2":1,"nm3":1,"nm4":1,"nm5":1};
+var REVIEWED_NOTES = {"nm1":1,"nm2":1,"nm3":1,"nm4":1,"nm5":1};
+function lecAllowed(id) { return !!REVIEWED_LECTURES[id] || PREVIEW === id; }
 var PREVIEW = (function () { var m = /[?&]preview=([A-Za-z0-9_-]+)/.exec(location.search); return m ? m[1] : ""; })();
 function notesAllowed(id) { return !!REVIEWED_NOTES[id] || PREVIEW === id; }
 
@@ -368,6 +370,11 @@ var subj = SUBS.filter(function (s) { return s.lectures.some(function (l) { retu
 setHdr(L.title, subj.name, "go('subject/" + subj.id + "')");
 var tabs = [["learn", "Learn"], ["notes", "Notes"], ["doctor", "Doctor"], ["recall", "Recall"], ["prog", "Progress"]];
 var h = '<div class="tabs">' + tabs.map(function (t) { return '<button class="' + (tab === t[0] ? "on" : "") + '" onclick="go(\'lecture/' + id + "/" + t[0] + '\')">' + t[1] + "</button>"; }).join("") + "</div>";
+if (tab !== "prog" && !lecAllowed(id)) {
+h += '<div class="card"><h3 style="margin-top:0">This lecture is under review</h3>' +
+'<div class="small">The cards and notes for this lecture are being rewritten by hand from the original file, so they stay hidden until they are checked page by page. Nothing unverified is shown here.</div></div>';
+app.innerHTML = h; return;
+}
 if (tab === "learn") {
 if (L.slides && L.slides.length) {
 L.slides.forEach(function (sl) {
@@ -375,7 +382,9 @@ var body = (sl.en || []).map(function (p, pi) {
 var ar = (sl.ar || [])[pi];
 return '<p class="enp">' + boldTerms(p, sl.chips) + "</p>" + (ar ? '<div class="arbox"><span class="artag">ع</span>' + ar + "</div>" : "");
 }).join("");
-var _h = window.SLIDEFIGK && (window.SLIDEFIGK[L.id + ":" + sl.n] || window.SLIDEFIGK[L.id.replace(/^path/, "p") + ":" + sl.n]);
+var _fk = L.id.replace(/^path/, "p") + ":" + sl.n;
+var _skip = window.FIGSKIP && (window.FIGSKIP[L.id + ":" + sl.n] || window.FIGSKIP[_fk]);
+var _h = !_skip && window.SLIDEFIGK && (window.SLIDEFIGK[L.id + ":" + sl.n] || window.SLIDEFIGK[_fk]);
 var src = (_h && window.SLIDEFIGI && window.SLIDEFIGI[_h]) || "";
 var img = src ? '<div class="slimg"><img src="' + src + '" alt="slide ' + sl.n + '" loading="lazy" onclick="zoomImg(this.src)">' +
 '<div class="slcap"><span>Slide ' + sl.n + ' \u00b7 figure</span><button class="zbtn" onclick="zoomImg(this.getAttribute(\'data-src\'))" data-src="' + src + '">تكبير</button></div></div>'
