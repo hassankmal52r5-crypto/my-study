@@ -169,12 +169,18 @@ header p{margin:4px 0 0;opacity:.85;font-size:13px}
 <main id="app" class="wrap"></main>
 <nav id="dock" class="dockbg"></nav>
 <div id="sheet" class="sheet"></div>
-<script src="content.js?v=1796959203"></script>
-<script src="content-c.js?v=1796959203"></script>
-<script src="content-d.js?v=1796959203"></script>
-<script src="content-b.js?v=1796959203"></script>
-<script src="fig-1.js?v=1796959203"></script><script src="fig-10.js?v=1796959203"></script><script src="fig-11.js?v=1796959203"></script><script src="fig-12.js?v=1796959203"></script><script src="fig-13.js?v=1796959203"></script><script src="fig-14.js?v=1796959203"></script><script src="fig-15.js?v=1796959203"></script><script src="fig-16.js?v=1796959203"></script><script src="fig-17.js?v=1796959203"></script><script src="fig-2.js?v=1796959203"></script><script src="fig-3.js?v=1796959203"></script><script src="fig-4.js?v=1796959203"></script><script src="fig-5.js?v=1796959203"></script><script src="fig-6.js?v=1796959203"></script><script src="fig-7.js?v=1796959203"></script><script src="fig-8.js?v=1796959203"></script><script src="fig-9.js?v=1796959203"></script></script>
+<script src="content.js?v=1796960149"></script>
+<script src="content-c.js?v=1796960149"></script>
+<script src="content-d.js?v=1796960149"></script>
+<script src="content-b.js?v=1796960149"></script>
+<script src="fig-1.js?v=1796960149"></script><script src="fig-10.js?v=1796960149"></script><script src="fig-11.js?v=1796960149"></script><script src="fig-12.js?v=1796960149"></script><script src="fig-13.js?v=1796960149"></script><script src="fig-14.js?v=1796960149"></script><script src="fig-15.js?v=1796960149"></script><script src="fig-16.js?v=1796960149"></script><script src="fig-17.js?v=1796960149"></script><script src="fig-2.js?v=1796960149"></script><script src="fig-3.js?v=1796960149"></script><script src="fig-4.js?v=1796960149"></script><script src="fig-5.js?v=1796960149"></script><script src="fig-6.js?v=1796960149"></script><script src="fig-7.js?v=1796960149"></script><script src="fig-8.js?v=1796960149"></script><script src="fig-9.js?v=1796960149"></script></script>
 <script>
+/* Notes are published only for lectures checked by hand. Others show a review notice.
+Add a lecture id here once its Notes have been read page by page and approved. */
+var REVIEWED_NOTES = {};
+var PREVIEW = (function () { var m = /[?&]preview=([A-Za-z0-9_-]+)/.exec(location.search); return m ? m[1] : ""; })();
+function notesAllowed(id) { return !!REVIEWED_NOTES[id] || PREVIEW === id; }
+
 /* مذاكرتي - shell + study plan + exam planner */
 (function () {
 "use strict";
@@ -387,7 +393,9 @@ h += '<div class="card"><h3>' + sec.t_ar + '</h3>' + sec.blocks.map(function (b)
 }
 h += '<button class="btn" onclick="markRead(\'' + id + '\')">علّمي إنك خلصتي الشرح ✓</button>';
 } else if (tab === "notes") {
-if (L.notes) {
+if (!L.notes || !notesAllowed(id)) {
+h += '<div class="card"><h3 style="margin-top:0">Notes under review</h3><div class="small">The notes for this lecture are being rewritten by hand from the original file and stay hidden until they are checked. Learn, Doctor and Recall are unaffected.</div></div>';
+} else if (L.notes) {
 h += '<div class="card encard"><h3 style="margin-top:0">' + L.notes.title + '</h3><div class="small">One-page summary \u00b7 every point carries its slide</div>' +
 '<ol class="npts">' + L.notes.points.map(function (p) {
 return '<li><span class="nref">Slide ' + p.n + '</span>' + p.t + '</li>';
